@@ -2,8 +2,10 @@
 
 mod actions;
 mod theme;
+mod update;
 
 use std::path::PathBuf;
+use std::sync::mpsc::{Receiver, Sender};
 use std::time::{Duration, Instant};
 
 use eframe::egui;
@@ -17,15 +19,19 @@ use crate::services::background_service;
 use crate::services::device_service::{detect_default_mode, open_be_aced};
 use crate::services::protocol_service::DeviceMode;
 use crate::services::sensor_service::{SensorReader, SensorSnapshot};
+use crate::services::update_service::UpdateInfo;
 use crate::utils::constants::{WINDOW_TITLE, WIN_H, WIN_MIN_H, WIN_MIN_W, WIN_W};
+use crate::utils::i18n::Language;
 use crate::utils::theme::{apply_theme, AppTheme, Palette};
 use crate::views::components::Metric;
 use crate::views::layouts::main_layout;
+use crate::views::pages::home::update::{spawn_update_worker, UpdateAction, UpdateMsg};
 
 pub struct HomePage {
     pub(crate) cfg: AppConfig,
     pub(crate) config_path: PathBuf,
     pub(crate) theme: AppTheme,
+    pub(crate) language: Language,
     pub(crate) palette: Palette,
     pub(crate) resolved_dark: bool,
     pub(crate) mode: DeviceMode,
@@ -49,6 +55,11 @@ pub struct HomePage {
     pub(crate) tray: Option<AppTray>,
     pub(crate) logo: egui::TextureHandle,
     pub(crate) start_in_tray: bool,
+    pub(crate) update_busy: bool,
+    pub(crate) update_available: Option<UpdateInfo>,
+    pub(crate) pending_quit: bool,
+    pub(crate) update_tx: Sender<UpdateAction>,
+    pub(crate) update_rx: Receiver<UpdateMsg>,
 }
 
 impl HomePage {
@@ -73,6 +84,7 @@ impl HomePage {
         let snap = sensors.poll();
         let flash_flags = cfg.flash.flags;
         let theme = cfg.theme;
+        let language = cfg.language;
         let active = Metric::all()
             .into_iter()
             .find(|m| flash_flags & m.bit() != 0)
@@ -89,11 +101,13 @@ impl HomePage {
         let interval = Duration::from_millis(cfg.interval_ms.max(200));
         let self_starting = autostart_helper::is_enabled();
         let resolved_dark = palette.dark;
+        let (update_tx, update_rx) = spawn_update_worker();
 
-        Self {
+        let mut page = Self {
             cfg,
             config_path,
             theme,
+            language,
             palette,
             resolved_dark,
             mode,
@@ -115,7 +129,14 @@ impl HomePage {
             tray,
             logo,
             start_in_tray,
-        }
+            update_busy: false,
+            update_available: None,
+            pending_quit: false,
+            update_tx,
+            update_rx,
+        };
+        page.request_check_update(true);
+        page
     }
 
     pub fn palette(&self) -> Palette {
@@ -174,6 +195,13 @@ pub fn run_gui(
 
 impl eframe::App for HomePage {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        self.poll_update_worker();
+
+        if self.pending_quit {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            return;
+        }
+
         if self.start_in_tray {
             self.start_in_tray = false;
             ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
@@ -200,6 +228,8 @@ impl eframe::App for HomePage {
             if self.quit_fully {
                 // Already shutting down — keep the window up so the loader can show.
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            } else if self.pending_quit {
+                // Update replace/install in progress — allow close.
             } else if self.tray.is_some() {
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                 self.handoff_to_tray();

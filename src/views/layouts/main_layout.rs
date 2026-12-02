@@ -1,7 +1,7 @@
 use eframe::egui::{self, Color32, CornerRadius, Frame, Margin, RichText, Stroke, vec2};
 
 use crate::views::components::{
-    app_header, live_reading_panel, metrics_panel, overview_panel, settings_panel,
+    app_header, live_reading_panel, metrics_panel, overview_panel, settings_panel, update_banner,
 };
 use crate::views::pages::HomePage;
 
@@ -13,6 +13,7 @@ pub fn main_layout(ui: &mut egui::Ui, page: &mut HomePage) {
             let logo = page.logo.clone();
             app_header(ui, page, &logo);
             ui.add_space(16.0);
+            update_banner(ui, page);
 
             ui.columns(2, |cols| {
                 let (left, right) = cols.split_at_mut(1);
@@ -31,6 +32,7 @@ pub fn main_layout(ui: &mut egui::Ui, page: &mut HomePage) {
 
     if page.quit_fully {
         let p = page.palette();
+        let t = page.t();
         egui::Modal::new(egui::Id::unique("quit_modal"))
             .backdrop_color(Color32::from_black_alpha(160))
             .frame(
@@ -46,14 +48,14 @@ pub fn main_layout(ui: &mut egui::Ui, page: &mut HomePage) {
                     ui.add(egui::Spinner::new().size(32.0).color(p.accent));
                     ui.add_space(14.0);
                     ui.label(
-                        RichText::new("Shutting down…")
+                        RichText::new(t.shutting_down)
                             .size(16.0)
                             .strong()
                             .color(p.text),
                     );
                     ui.add_space(6.0);
                     ui.label(
-                        RichText::new("Stopping sensors and releasing drivers")
+                        RichText::new(t.stopping_sensors)
                             .size(12.0)
                             .color(p.muted),
                     );

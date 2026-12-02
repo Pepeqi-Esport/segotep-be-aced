@@ -105,7 +105,7 @@ impl HomePage {
         self.quit_fully = true;
         self.quit_ui_frames = 0;
         self.quit_since = Some(std::time::Instant::now());
-        self.status = "Shutting down…".into();
+        self.status = self.t().shutting_down.into();
     }
 
     /// Blocking shutdown: sensors, kernel driver, tray, then exit.

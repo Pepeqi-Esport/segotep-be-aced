@@ -15,11 +15,15 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const INSTALLER_URL: &str = "https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe";
 #[cfg(target_arch = "x86")]
 const INSTALLER_URL: &str = "https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x86.exe";
+#[cfg(target_arch = "aarch64")]
+const INSTALLER_URL: &str = "https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-arm64.exe";
 
 #[cfg(target_arch = "x86_64")]
 const INSTALLER_FILE: &str = "windowsdesktop-runtime-8-win-x64.exe";
 #[cfg(target_arch = "x86")]
 const INSTALLER_FILE: &str = "windowsdesktop-runtime-8-win-x86.exe";
+#[cfg(target_arch = "aarch64")]
+const INSTALLER_FILE: &str = "windowsdesktop-runtime-8-win-arm64.exe";
 
 pub fn is_dotnet8_desktop_installed() -> bool {
     shared_framework_dirs().iter().any(|dir| {

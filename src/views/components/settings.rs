@@ -1,18 +1,20 @@
-use eframe::egui::{self, Color32, RichText, Stroke};
+use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
 
 use crate::helpers::autostart_helper;
-use crate::views::components::widgets::{section_card, theme_selector, toggle_row};
+use crate::utils::i18n::Texts;
+use crate::views::components::widgets::{section_card, toggle_row};
 use crate::views::pages::HomePage;
 
 pub fn settings_panel(ui: &mut egui::Ui, page: &mut HomePage) {
     let p = page.palette();
-    section_card(ui, &p, "Settings", |ui| {
+    let t = page.t();
+    section_card(ui, &p, t.settings, |ui| {
         // Metrics above can leave little vertical room — keep Settings scrollable.
         egui::ScrollArea::vertical()
             .max_height(280.0)
             .show(ui, |ui| {
                 let prev_screen = page.screen_on;
-                toggle_row(ui, &p, "Display on", &mut page.screen_on);
+                toggle_row(ui, &p, t.display_on, &mut page.screen_on);
                 if page.screen_on != prev_screen {
                     page.push_hid();
                 }
@@ -20,43 +22,56 @@ pub fn settings_panel(ui: &mut egui::Ui, page: &mut HomePage) {
                 ui.add_space(8.0);
                 let mut auto = page.self_starting;
                 let before = auto;
-                toggle_row(ui, &p, "Launch on startup", &mut auto);
+                toggle_row(ui, &p, t.launch_on_startup, &mut auto);
                 if auto != before {
                     match autostart_helper::set_enabled(auto) {
                         Ok(()) => {
                             page.self_starting = auto;
                             page.status = if auto {
-                                "Autostart enabled".into()
+                                t.autostart_enabled.into()
                             } else {
-                                "Autostart disabled".into()
+                                t.autostart_disabled.into()
                             };
                         }
                         Err(err) => {
-                            page.status = format!("Autostart failed: {err}");
+                            page.status = Texts::with_error(t.autostart_failed, &err.to_string());
                             page.self_starting = autostart_helper::is_enabled();
                         }
                     }
                 }
 
-                ui.add_space(10.0);
-                if let Some(theme) = theme_selector(ui, &p, page.theme) {
-                    page.set_theme(ui.ctx(), theme);
-                }
-
                 ui.add_space(12.0);
                 ui.label(
-                    RichText::new(
-                        "Close keeps the display updating in the tray. Click the tray icon to open again.",
-                    )
-                    .size(11.0)
-                    .color(p.muted),
+                    RichText::new(t.tray_hint)
+                        .size(11.0)
+                        .color(p.muted),
                 );
+
+                ui.add_space(10.0);
+                let update_label = if page.update_busy {
+                    t.checking_for_updates
+                } else {
+                    t.check_for_updates
+                };
+                if ui
+                    .add_enabled(
+                        !page.update_busy,
+                        egui::Button::new(RichText::new(update_label).size(13.0).color(p.accent))
+                            .fill(Color32::TRANSPARENT)
+                            .stroke(Stroke::new(1.0_f32, p.border))
+                            .min_size(Vec2::new(ui.available_width(), 34.0)),
+                    )
+                    .clicked()
+                {
+                    page.request_check_update(false);
+                }
+
                 ui.add_space(8.0);
                 let quitting = page.quit_fully;
                 let label = if quitting {
-                    "Shutting down…"
+                    t.shutting_down
                 } else {
-                    "Quit completely"
+                    t.quit_completely
                 };
                 if ui
                     .add_enabled(
@@ -71,4 +86,11 @@ pub fn settings_panel(ui: &mut egui::Ui, page: &mut HomePage) {
                 }
             });
     });
+
+    ui.add_space(8.0);
+    ui.label(
+        RichText::new(format!("v{}", env!("CARGO_PKG_VERSION")))
+            .size(11.0)
+            .color(p.muted),
+    );
 }

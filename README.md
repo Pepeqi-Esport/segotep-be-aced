@@ -45,25 +45,24 @@ Then run:
 
 Approve the UAC prompt (Administrator) — required for CPU temperature/power and reliable HID access, same as official. The app also checks for the **. NET 8 Windows Desktop** runtime used by `sensor-bridge` and can offer to install it.
 
-### Windows installer
+### Windows release (4 artifacts)
 
-Produces `dist\BeAced-Setup-1.0.0.exe` with a folder-picker wizard (Inno Setup 7; 6 also works).
+Produces portable + setup for x64 and ARM64 under `dist\`:
 
-1. Install [Inno Setup 7](https://jrsoftware.org/isinfo.php)
+- `segotep-be-aced-setup-{version}-x64.exe`
+- `segotep-be-aced-portable-{version}-x64.exe`
+- `segotep-be-aced-setup-{version}-arm64.exe`
+- `segotep-be-aced-portable-{version}-arm64.exe`
+
+1. Install [Inno Setup 7](https://jrsoftware.org/isinfo.php) and Visual Studio ARM64 MSVC tools
 2. From the repo root:
 
 ```powershell
-.\scripts\build-installer.ps1
+cargo release
+# or: .\scripts\build-installer.ps1
 ```
 
-Or manually:
-
-```powershell
-cargo build --release
-& "$env:ProgramFiles\Inno Setup 7\ISCC.exe" .\installer\be-aced.iss
-```
-
-The installer copies the single release exe (sensor-bridge is still embedded and extracted on first run), creates Start Menu shortcuts, optional desktop icon, and uninstall support.
+The setup installer copies the release exe (sensor-bridge is still embedded and extracted on first run), creates Start Menu shortcuts, optional desktop icon, and uninstall support.
 
 ## Usage
 

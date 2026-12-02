@@ -148,13 +148,13 @@ fn main() -> Result<()> {
             use windows::core::PCWSTR;
             use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
             let msg = format!(
-                "BeAced could not install .NET 8 Desktop Runtime:\n\n{err}\n\nInstall it from:\nhttps://dotnet.microsoft.com/download/dotnet/8.0"
+                "Segotep BeAced could not install .NET 8 Desktop Runtime:\n\n{err}\n\nInstall it from:\nhttps://dotnet.microsoft.com/download/dotnet/8.0"
             );
             let wide: Vec<u16> = std::ffi::OsStr::new(&msg)
                 .encode_wide()
                 .chain(std::iter::once(0))
                 .collect();
-            let title: Vec<u16> = std::ffi::OsStr::new("BeAced")
+            let title: Vec<u16> = std::ffi::OsStr::new(crate::utils::constants::WINDOW_TITLE)
                 .encode_wide()
                 .chain(std::iter::once(0))
                 .collect();

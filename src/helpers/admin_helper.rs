@@ -102,12 +102,12 @@ fn show_admin_required_popup() {
     use windows::core::PCWSTR;
     use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONWARNING, MB_OK};
 
-    let title: Vec<u16> = std::ffi::OsStr::new("BeAced")
+    let title: Vec<u16> = std::ffi::OsStr::new(crate::utils::constants::WINDOW_TITLE)
         .encode_wide()
         .chain(std::iter::once(0))
         .collect();
     let body: Vec<u16> = std::ffi::OsStr::new(
-        "BeAced must be run as Administrator.\n\n\
+        "Segotep BeAced must be run as Administrator.\n\n\
 Right-click segotep-be-aced.exe → Run as administrator.\n\n\
 For login autostart without this popup, enable \"Launch on startup\" \
 while running as Administrator (uses Task Scheduler with highest privileges).\n\n\

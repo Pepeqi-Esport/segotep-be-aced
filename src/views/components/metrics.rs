@@ -5,11 +5,13 @@ use crate::views::pages::HomePage;
 
 pub fn metrics_panel(ui: &mut egui::Ui, page: &mut HomePage) {
     let p = page.palette();
-    section_card(ui, &p, "Metrics", |ui| {
+    let t = page.t();
+    let lang = page.language;
+    section_card(ui, &p, t.metrics, |ui| {
         for m in page.visible_metrics() {
             let selected = page.active == m;
             let (val, unit) = page.metric_value(m);
-            if metric_row(ui, &p, m.group(), m.label(), selected, val, unit) {
+            if metric_row(ui, &p, m.group(), m.label(lang), selected, val, unit) {
                 page.active = m;
             }
         }

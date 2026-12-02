@@ -22,6 +22,7 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=be-aced.toml");
     println!("cargo:rerun-if-changed=assets/images/logo/logo.png");
+    embed_dotenv();
 
     // Same as s3-manager: derive logo-256.png for logo_helper from the master PNG.
     if let Err(err) = generate_logo_256() {
@@ -39,6 +40,28 @@ fn main() {
 
     // Always generate the include module (may be empty if bridge build failed).
     write_embedded_module(&out_dir, &payload_dir);
+}
+
+/// Embed selected `.env` keys as `env!("…")` for release binaries that ship without a `.env` file.
+fn embed_dotenv() {
+    println!("cargo:rerun-if-changed=.env");
+    let Ok(contents) = fs::read_to_string(".env") else {
+        return;
+    };
+    for line in contents.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let Some((key, value)) = line.split_once('=') else {
+            continue;
+        };
+        let key = key.trim();
+        let value = value.trim().trim_matches('"').trim_matches('\'');
+        if matches!(key, "API_UPDATE_URL" | "API_UPDATE_CODE") {
+            println!("cargo:rustc-env={key}={value}");
+        }
+    }
 }
 
 /// Resize the master logo into the 256² asset used by `logo_helper`.
@@ -95,8 +118,12 @@ fn embed_admin_manifest(out_dir: &Path) {
         }
     }
 
-    res.set("ProductName", "BeAced");
-    res.set("FileDescription", "BeAced — Segotep digital display companion");
+    // These show up in Windows Search / Task Manager / Properties → Details.
+    res.set("ProductName", "Segotep BeAced");
+    res.set("FileDescription", "Segotep BeAced");
+    res.set("InternalName", "Segotep BeAced");
+    res.set("OriginalFilename", "segotep-be-aced.exe");
+    res.set("CompanyName", "Segotep BeAced");
 
     // asInvoker: allow start without an immediate OS UAC dialog so we can
     // relaunch via ShellExecute "runas" (or show our own popup if declined).

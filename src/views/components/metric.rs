@@ -1,5 +1,7 @@
 //! Display metrics selectable on the Home page.
 
+use crate::utils::i18n::Language;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Metric {
     CpuTemp = 1,
@@ -30,29 +32,27 @@ impl Metric {
         1 << (self as u8 - 1)
     }
 
-    pub fn label(self) -> &'static str {
+    pub fn label(self, language: Language) -> &'static str {
+        let t = language.t();
         match self {
-            Self::CpuTemp => "CPU Temperature",
-            Self::CpuLoad => "CPU Load",
-            Self::CpuClock => "CPU Clock",
-            Self::CpuPower => "CPU Power",
-            Self::GpuTemp => "GPU Temperature",
-            Self::GpuLoad => "GPU Load",
-            Self::GpuClock => "GPU Clock",
-            Self::GpuPower => "GPU Power",
+            Self::CpuTemp => t.cpu_temp,
+            Self::CpuLoad => t.cpu_load,
+            Self::CpuClock => t.cpu_clock,
+            Self::CpuPower => t.cpu_power,
+            Self::GpuTemp => t.gpu_temp,
+            Self::GpuLoad => t.gpu_load,
+            Self::GpuClock => t.gpu_clock,
+            Self::GpuPower => t.gpu_power,
         }
     }
 
-    pub fn short(self) -> &'static str {
+    pub fn short(self, language: Language) -> &'static str {
+        let t = language.t();
         match self {
-            Self::CpuTemp => "Temp",
-            Self::CpuLoad => "Load",
-            Self::CpuClock => "Clock",
-            Self::CpuPower => "Power",
-            Self::GpuTemp => "Temp",
-            Self::GpuLoad => "Load",
-            Self::GpuClock => "Clock",
-            Self::GpuPower => "Power",
+            Self::CpuTemp | Self::GpuTemp => t.short_temp,
+            Self::CpuLoad | Self::GpuLoad => t.short_load,
+            Self::CpuClock | Self::GpuClock => t.short_clock,
+            Self::CpuPower | Self::GpuPower => t.short_power,
         }
     }
 

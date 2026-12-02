@@ -177,7 +177,7 @@ fn push_action(action: TrayAction) {
 pub fn install(ctx: &egui::Context) -> anyhow::Result<AppTray> {
     let host = ensure_menu_host()?;
 
-    let show_item = MenuItem::with_id("show", "Open BeAced", true, None);
+    let show_item = MenuItem::with_id("show", format!("Open {WINDOW_TITLE}"), true, None);
     let quit_item = MenuItem::with_id("quit", "Quit", true, None);
     let show_id = show_item.id().clone();
     let quit_id = quit_item.id().clone();
@@ -362,10 +362,20 @@ fn destroy_menu_host() {
     }
 }
 
+#[cfg(windows)]
+fn window_title_wide() -> Vec<u16> {
+    use std::os::windows::ffi::OsStrExt;
+    std::ffi::OsStr::new(WINDOW_TITLE)
+        .encode_wide()
+        .chain(std::iter::once(0))
+        .collect()
+}
+
 pub fn hide_window() {
     #[cfg(windows)]
     unsafe {
-        if let Ok(hwnd) = FindWindowW(None, w!("BeAced")) {
+        let title = window_title_wide();
+        if let Ok(hwnd) = FindWindowW(None, windows::core::PCWSTR(title.as_ptr())) {
             if !hwnd.is_invalid() {
                 let _ = ShowWindow(hwnd, SW_HIDE);
             }
@@ -376,7 +386,8 @@ pub fn hide_window() {
 pub fn show_window() {
     #[cfg(windows)]
     unsafe {
-        if let Ok(hwnd) = FindWindowW(None, w!("BeAced")) {
+        let title = window_title_wide();
+        if let Ok(hwnd) = FindWindowW(None, windows::core::PCWSTR(title.as_ptr())) {
             if !hwnd.is_invalid() {
                 let _ = ShowWindow(hwnd, SW_SHOW);
                 let _ = ShowWindow(hwnd, SW_RESTORE);

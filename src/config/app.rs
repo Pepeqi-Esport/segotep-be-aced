@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use super::flash_profile::FlashProfile;
 use super::sensor_mapping::SensorMapping;
 use crate::helpers::storage_helper;
+use crate::utils::i18n::Language;
 use crate::utils::theme::AppTheme;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -16,6 +17,9 @@ pub struct AppConfig {
     /// UI theme: `light` / `dark` / `system`
     #[serde(default)]
     pub theme: AppTheme,
+    /// UI language: `en` / `id`
+    #[serde(default)]
+    pub language: Language,
     pub flash: FlashProfile,
     pub sensors: SensorMapping,
     /// Optional override; when unset the daemon matches by product name / known VID:PID.
@@ -30,6 +34,7 @@ impl Default for AppConfig {
         Self {
             interval_ms: 1000,
             theme: AppTheme::System,
+            language: Language::English,
             flash: FlashProfile::default(),
             sensors: SensorMapping::default(),
             vendor_id: None,

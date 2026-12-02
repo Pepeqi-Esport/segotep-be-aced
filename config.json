@@ -1,6 +1,7 @@
 {
   "interval_ms": 1000,
   "theme": "system",
+  "language": "en",
   "flash": {
     "product": "BeAced",
     "index": 3,

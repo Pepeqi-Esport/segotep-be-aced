@@ -18,8 +18,8 @@ use windows::Win32::System::Registry::{
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
-/// Value under `HKCU\...\Run` — leftover from older builds (cleanup only).
-const RUN_VALUE: &str = "BeAced";
+/// Values under `HKCU\...\Run` — leftover from older builds (cleanup only).
+const RUN_VALUES: &[&str] = &["Segotep BeAced", "BeAced"];
 /// Task Scheduler name.
 const TASK_NAME: &str = "segotep-be-aced_AutoStart";
 /// Possible Windows service name (cleaned if present; we do not install one).
@@ -106,8 +106,10 @@ fn widestring(s: &str) -> Vec<u16> {
 fn registry_enabled() -> bool {
     match open_run_key(KEY_READ) {
         Ok(key) => {
-            let name = widestring(RUN_VALUE);
-            let present = query_run_value(key, &name).is_some();
+            let present = RUN_VALUES.iter().any(|n| {
+                let name = widestring(n);
+                query_run_value(key, &name).is_some()
+            });
             unsafe {
                 let _ = RegCloseKey(key);
             }
@@ -122,7 +124,10 @@ fn remove_registry_run() -> anyhow::Result<()> {
         Ok(k) => k,
         Err(_) => return Ok(()),
     };
-    let names = [RUN_VALUE, "segotep-be-aced", "segotep-be-aced_AutoStart"];
+    let names = RUN_VALUES
+        .iter()
+        .copied()
+        .chain(["segotep-be-aced", "segotep-be-aced_AutoStart"]);
     unsafe {
         for n in names {
             let wide = widestring(n);
@@ -252,7 +257,7 @@ fn remove_service() -> anyhow::Result<()> {
 
 // —— Startup folder shortcut (cleanup) ————————————————————————————————————
 
-fn startup_shortcut_path() -> Option<PathBuf> {
+fn startup_folder() -> Option<PathBuf> {
     let appdata = std::env::var_os("APPDATA")?;
     Some(
         PathBuf::from(appdata)
@@ -260,19 +265,29 @@ fn startup_shortcut_path() -> Option<PathBuf> {
             .join("Windows")
             .join("Start Menu")
             .join("Programs")
-            .join("Startup")
-            .join("BeAced.lnk"),
+            .join("Startup"),
     )
 }
 
+fn startup_shortcut_names() -> &'static [&'static str] {
+    &["Segotep BeAced.lnk", "BeAced.lnk"]
+}
+
 fn startup_shortcut_exists() -> bool {
-    startup_shortcut_path()
-        .map(|p| p.is_file())
-        .unwrap_or(false)
+    let Some(dir) = startup_folder() else {
+        return false;
+    };
+    startup_shortcut_names()
+        .iter()
+        .any(|name| dir.join(name).is_file())
 }
 
 fn remove_startup_shortcut() -> anyhow::Result<()> {
-    if let Some(path) = startup_shortcut_path() {
+    let Some(dir) = startup_folder() else {
+        return Ok(());
+    };
+    for name in startup_shortcut_names() {
+        let path = dir.join(name);
         if path.is_file() {
             fs::remove_file(path)?;
         }

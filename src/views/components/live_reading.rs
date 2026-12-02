@@ -5,10 +5,12 @@ use crate::views::pages::HomePage;
 
 pub fn live_reading_panel(ui: &mut egui::Ui, page: &HomePage) {
     let p = page.palette();
-    section_card(ui, &p, "Live reading", |ui| {
+    let t = page.t();
+    let lang = page.language;
+    section_card(ui, &p, t.live_reading, |ui| {
         let (val, unit) = page.metric_value(page.active);
         ui.label(
-            RichText::new(page.active.label())
+            RichText::new(page.active.label(lang))
                 .size(13.0)
                 .color(p.muted),
         );
@@ -27,7 +29,7 @@ pub fn live_reading_panel(ui: &mut egui::Ui, page: &HomePage) {
             RichText::new(format!(
                 "{} · {}",
                 page.active.group(),
-                page.active.short()
+                page.active.short(lang)
             ))
             .size(12.0)
             .color(p.muted),

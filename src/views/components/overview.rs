@@ -5,7 +5,8 @@ use crate::views::pages::HomePage;
 
 pub fn overview_panel(ui: &mut egui::Ui, page: &HomePage) {
     let p = page.palette();
-    section_card(ui, &p, "Overview", |ui| {
+    let t = page.t();
+    section_card(ui, &p, t.overview, |ui| {
         overview_line(
             ui,
             &p,
@@ -27,7 +28,7 @@ pub fn overview_panel(ui: &mut egui::Ui, page: &HomePage) {
         overview_line(
             ui,
             &p,
-            "Device",
+            t.device,
             &format!("{:?} · {}", page.mode, page.cfg.flash.product),
         );
     });

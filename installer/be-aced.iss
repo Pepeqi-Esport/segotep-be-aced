@@ -1,35 +1,42 @@
-; BeAced Windows installer (Inno Setup 7; also works with 6)
+; Segotep BeAced Windows installer (Inno Setup 7; also works with 6)
 ; Build: cargo release   (or .\scripts\build-installer.ps1)
-; Compile twice with /DMyArch=64 and /DMyArch=86.
+; Compile with /DMyArch=x64 or /DMyArch=arm64.
 ; Expects portable binaries:
-;   dist\segotep-be-aced-{version}_portable_windows_64.exe
-;   dist\segotep-be-aced-{version}_portable_windows_86.exe
+;   dist\segotep-be-aced-portable-{version}-x64.exe
+;   dist\segotep-be-aced-portable-{version}-arm64.exe
 ; Installed process name stays segotep-be-aced.exe (shortcuts / taskkill / autostart).
 
-#define MyAppName "BeAced"
+#define MyAppName "Segotep BeAced"
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
 #endif
 #ifndef MyArch
-  #define MyArch "64"
+  #define MyArch "x64"
 #endif
 #define MyAppPublisher "Segotep BeAced (community)"
 #define MyAppExeName "segotep-be-aced.exe"
-#define MyPortableName "segotep-be-aced-" + MyAppVersion + "_portable_windows_" + MyArch + ".exe"
-#define MySetupName "segotep-be-aced-" + MyAppVersion + "_installer_windows_" + MyArch
+#define MyPortableName "segotep-be-aced-portable-" + MyAppVersion + "-" + MyArch + ".exe"
+#define MySetupName "segotep-be-aced-setup-" + MyAppVersion + "-" + MyArch
+#if MyArch == "arm64"
+  #define MyArchLabel "ARM64"
+#else
+  #define MyArchLabel "x64"
+#endif
 
 [Setup]
-#if MyArch == "64"
-AppId={{A8F3C2E1-7B4D-4E9A-9C1F-2D6E8B0A5F47}
-ArchitecturesAllowed=x64compatible
-ArchitecturesInstallIn64BitMode=x64compatible
-#else
+#if MyArch == "arm64"
 AppId={{B9E4D3F2-8C5E-4F0B-0D2A-3E7F9C1B6A58}
-ArchitecturesAllowed=x86compatible
+ArchitecturesAllowed=arm64
+ArchitecturesInstallIn64BitMode=arm64
+#else
+AppId={{A8F3C2E1-7B4D-4E9A-9C1F-2D6E8B0A5F47}
+; Prefer native ARM64 installer on Arm PCs (x64compatible would also match Win11 ARM).
+ArchitecturesAllowed=x64compatible and not arm64
+ArchitecturesInstallIn64BitMode=x64compatible
 #endif
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-AppVerName={#MyAppName} {#MyAppVersion} ({#MyArch}-bit)
+AppVerName={#MyAppName} {#MyAppVersion} ({#MyArchLabel})
 AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}

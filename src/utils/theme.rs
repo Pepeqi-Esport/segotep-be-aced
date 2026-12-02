@@ -3,6 +3,8 @@
 use eframe::egui::{self, Color32, CornerRadius, Theme, ThemePreference, Vec2};
 use serde::{Deserialize, Serialize};
 
+use crate::utils::i18n::Language;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum AppTheme {
@@ -15,11 +17,12 @@ pub enum AppTheme {
 impl AppTheme {
     pub const ALL: [AppTheme; 3] = [AppTheme::Light, AppTheme::Dark, AppTheme::System];
 
-    pub fn label(self) -> &'static str {
+    pub fn label(self, language: Language) -> &'static str {
+        let t = language.t();
         match self {
-            Self::Light => "Light",
-            Self::Dark => "Dark",
-            Self::System => "System",
+            Self::Light => t.theme_light,
+            Self::Dark => t.theme_dark,
+            Self::System => t.theme_system,
         }
     }
 

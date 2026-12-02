@@ -80,6 +80,7 @@ fn migrate_legacy_toml(dir: &Path) -> Result<()> {
     let config = AppConfig {
         interval_ms: legacy.interval_ms.unwrap_or(1000),
         theme: legacy.theme.unwrap_or_default(),
+        language: crate::utils::i18n::Language::English,
         flash: legacy.flash.unwrap_or_default(),
         sensors: legacy.sensors.unwrap_or_default(),
         vendor_id: legacy.vendor_id,
@@ -108,7 +109,7 @@ fn migrate_legacy_theme_json(dir: &Path, config: &mut AppConfig) -> Result<bool>
     let _ = fs::remove_file(&theme_file);
     tracing::info!(
         path = %theme_file.display(),
-        theme = %config.theme.label(),
+        theme = %config.theme.label(config.language),
         "migrated theme.json into config.json"
     );
     Ok(true)

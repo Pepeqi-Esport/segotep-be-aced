@@ -1,4 +1,4 @@
-//! `cargo release` → dual-arch MSVC build + Inno Setup installer.
+//! `cargo release` → x64 + ARM64 MSVC build + Inno Setup installer.
 //! Invokes `scripts/build-installer.ps1` from the repo root.
 
 use std::path::PathBuf;

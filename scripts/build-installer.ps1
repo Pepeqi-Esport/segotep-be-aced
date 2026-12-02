@@ -1,10 +1,11 @@
-﻿# Build Windows x86 + x64 release artifacts into dist\:
-#   segotep-be-aced-{version}_portable_windows_64.exe
-#   segotep-be-aced-{version}_portable_windows_86.exe
-#   segotep-be-aced-{version}_installer_windows_64.exe   (Inno Setup)
-#   segotep-be-aced-{version}_installer_windows_86.exe   (Inno Setup)
+﻿# Build Windows x64 + ARM64 release artifacts into dist\:
+#   segotep-be-aced-portable-{version}-x64.exe
+#   segotep-be-aced-portable-{version}-arm64.exe
+#   segotep-be-aced-setup-{version}-x64.exe   (Inno Setup)
+#   segotep-be-aced-setup-{version}-arm64.exe   (Inno Setup)
 #
-# Requires: Rust MSVC targets, .NET 8 SDK (sensor-bridge), Inno Setup 7 (or 6)
+# Requires: Rust MSVC targets (incl. aarch64), Visual Studio ARM64 tools,
+#           .NET 8 SDK (sensor-bridge), Inno Setup 7 (or 6)
 # Usage: cargo release   (or: .\scripts\build-installer.ps1)
 
 $ErrorActionPreference = "Stop"
@@ -12,7 +13,7 @@ $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 
 $Target64 = "x86_64-pc-windows-msvc"
-$Target86 = "i686-pc-windows-msvc"
+$TargetArm64 = "aarch64-pc-windows-msvc"
 # Prefer the MSVC toolchain even if the default rustup toolchain is GNU.
 $Toolchain = "stable-x86_64-pc-windows-msvc"
 $CargoPlus = $null  # e.g. "+stable-x86_64-pc-windows-msvc"
@@ -103,6 +104,40 @@ function Ensure-RustTarget([string]$Target) {
     }
 }
 
+function Ensure-Arm64MsvcTools {
+    # Prefer filesystem check: vswhere component IDs differ across VS SKUs,
+    # and "MSVC … ARM build tools" (32-bit) is easy to confuse with ARM64.
+    $msvcRoot = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC"
+    $link = Get-ChildItem $msvcRoot -Directory -ErrorAction SilentlyContinue |
+        ForEach-Object { Join-Path $_.FullName "bin\Hostx64\arm64\link.exe" } |
+        Where-Object { Test-Path $_ } |
+        Select-Object -First 1
+
+    if (-not $link) {
+        $hasArm32 = Get-ChildItem $msvcRoot -Directory -ErrorAction SilentlyContinue |
+            Where-Object { Test-Path (Join-Path $_.FullName "bin\Hostx64\arm\link.exe") }
+        $arm32Hint = if ($hasArm32) {
+            "`nNote: ARM (32-bit) tools are installed (Hostx64\\arm), but aarch64 needs ARM64 (Hostx64\\arm64)."
+        } else { "" }
+
+        throw @"
+ARM64 MSVC tools missing (needed for aarch64-pc-windows-msvc).$arm32Hint
+
+Open Visual Studio Installer → Build Tools 2022 → Modify → Individual components, then install:
+  - MSVC v143 - VS 2022 C++ ARM64 build tools
+  (NOT "ARM build tools" — that is 32-bit only)
+
+Or from an elevated prompt:
+  & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\setup.exe" modify ``
+    --installPath "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools" ``
+    --add Microsoft.VisualStudio.Component.VC.Tools.ARM64 --passive --norestart
+
+Then re-run: cargo release
+"@
+    }
+    Write-Host "==> ARM64 MSVC linker: $link" -ForegroundColor Cyan
+}
+
 function Build-Portable([string]$Target, [string]$DestName) {
     Write-Host "==> cargo $CargoPlus build --release --target $Target" -ForegroundColor Cyan
     & cargo $CargoPlus build --release --target $Target
@@ -127,12 +162,13 @@ function Build-Installer([string]$Iscc, [string]$Version, [string]$Arch, [string
     if (-not (Test-Path $out)) {
         throw "Installer missing after ISCC: $out"
     }
-    Write-Host "==> installer: dist\$ExpectedName" -ForegroundColor Green
+    Write-Host "==> setup: dist\$ExpectedName" -ForegroundColor Green
 }
 
 Ensure-MsvcToolchain
+Ensure-Arm64MsvcTools
 Ensure-RustTarget $Target64
-Ensure-RustTarget $Target86
+Ensure-RustTarget $TargetArm64
 
 $cargoToml = Get-Content (Join-Path $Root "Cargo.toml") -Raw
 if ($cargoToml -match '(?m)^version\s*=\s*"([^"]+)"') {
@@ -141,21 +177,20 @@ if ($cargoToml -match '(?m)^version\s*=\s*"([^"]+)"') {
     $version = "1.0.0"
 }
 
-$Portable64 = "segotep-be-aced-${version}_portable_windows_64.exe"
-$Portable86 = "segotep-be-aced-${version}_portable_windows_86.exe"
-$Installer64 = "segotep-be-aced-${version}_installer_windows_64.exe"
-$Installer86 = "segotep-be-aced-${version}_installer_windows_86.exe"
+$Portable64 = "segotep-be-aced-portable-${version}-x64.exe"
+$PortableArm64 = "segotep-be-aced-portable-${version}-arm64.exe"
+$Setup64 = "segotep-be-aced-setup-${version}-x64.exe"
+$SetupArm64 = "segotep-be-aced-setup-${version}-arm64.exe"
 
 $dist = Join-Path $Root "dist"
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 
-# Remove previous release artifacts with old naming so dist\ stays clean.
+# Remove previous release artifacts so dist\ stays clean.
 Get-ChildItem $dist -Filter "BeAced-Setup-*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
-Get-ChildItem $dist -Filter "segotep-be-aced_*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
-Get-ChildItem $dist -Filter "segotep-be-aced-*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
+Get-ChildItem $dist -Filter "segotep-be-aced*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
 
 Build-Portable $Target64 $Portable64
-Build-Portable $Target86 $Portable86
+Build-Portable $TargetArm64 $PortableArm64
 
 $ico = Join-Path $Root "installer\app.ico"
 if (-not (Test-Path $ico)) {
@@ -170,11 +205,11 @@ Install from https://jrsoftware.org/isinfo.php then re-run this script.
 "@
 }
 
-Build-Installer $iscc $version "64" $Installer64
-Build-Installer $iscc $version "86" $Installer86
+Build-Installer $iscc $version "x64" $Setup64
+Build-Installer $iscc $version "arm64" $SetupArm64
 
 Write-Host "==> release artifacts in dist\" -ForegroundColor Green
+Write-Host "    $Setup64"
 Write-Host "    $Portable64"
-Write-Host "    $Portable86"
-Write-Host "    $Installer64"
-Write-Host "    $Installer86"
+Write-Host "    $SetupArm64"
+Write-Host "    $PortableArm64"
