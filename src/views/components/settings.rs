@@ -1,7 +1,7 @@
 use eframe::egui::{self, Color32, RichText, Stroke, Vec2};
 
-use crate::helpers::autostart_helper;
-use crate::utils::i18n::Texts;
+use crate::app::helpers::autostart_helper;
+use crate::app::utils::i18n::Texts;
 use crate::views::components::widgets::{section_card, toggle_row};
 use crate::views::pages::HomePage;
 

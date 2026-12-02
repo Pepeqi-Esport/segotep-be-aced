@@ -4,7 +4,7 @@ use eframe::egui::{
     self, Align, Color32, CornerRadius, Frame, Layout, Margin, RichText, Sense, Stroke, Vec2,
 };
 
-use crate::utils::theme::Palette;
+use crate::app::utils::theme::Palette;
 
 pub fn section_card(
     ui: &mut egui::Ui,

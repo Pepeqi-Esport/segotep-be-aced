@@ -1,8 +1,8 @@
 use anyhow::{bail, Context, Result};
 use hidapi::{HidApi, HidDevice};
 
-use crate::services::protocol_service::DeviceMode;
-use crate::utils::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCREEN_VID};
+use crate::app::services::protocol_service::DeviceMode;
+use crate::app::utils::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCREEN_VID};
 
 #[derive(Debug, Clone)]
 pub struct HidDeviceInfo {
@@ -90,7 +90,7 @@ pub fn write_report(device: &HidDevice, report: &[u8]) -> Result<()> {
     if written == 0 {
         bail!("HID write returned 0 bytes (device may be busy or report rejected)");
     }
-    tracing::debug!(bytes = %crate::services::protocol_service::format_hex(report), written, "HID report sent");
+    tracing::debug!(bytes = %crate::app::services::protocol_service::format_hex(report), written, "HID report sent");
     Ok(())
 }
 

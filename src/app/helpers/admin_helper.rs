@@ -102,7 +102,7 @@ fn show_admin_required_popup() {
     use windows::core::PCWSTR;
     use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONWARNING, MB_OK};
 
-    let title: Vec<u16> = std::ffi::OsStr::new(crate::utils::constants::WINDOW_TITLE)
+    let title: Vec<u16> = std::ffi::OsStr::new(crate::app::utils::constants::WINDOW_TITLE)
         .encode_wide()
         .chain(std::iter::once(0))
         .collect();

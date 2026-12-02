@@ -46,7 +46,7 @@ pub fn stop() {
 
     // Daemon owns sensor-bridge; force-killing the daemon without a clean Drop can
     // leave the bridge running. Always sweep it when stopping background work.
-    crate::services::sensor_service::kill_all_sensor_bridges();
+    crate::app::services::sensor_service::kill_all_sensor_bridges();
 
     // Brief pause so the HID handle is released before GUI reopens it.
     std::thread::sleep(std::time::Duration::from_millis(200));

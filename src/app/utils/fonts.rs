@@ -14,13 +14,13 @@ pub fn install(ctx: &eframe::egui::Context) {
     fonts.font_data.insert(
         INTER.to_owned(),
         Arc::new(FontData::from_static(include_bytes!(
-            "../../assets/fonts/Inter-Regular.ttf"
+            "../../../assets/fonts/Inter-Regular.ttf"
         ))),
     );
     fonts.font_data.insert(
         INTER_SEMIBOLD.to_owned(),
         Arc::new(FontData::from_static(include_bytes!(
-            "../../assets/fonts/Inter-SemiBold.ttf"
+            "../../../assets/fonts/Inter-SemiBold.ttf"
         ))),
     );
 

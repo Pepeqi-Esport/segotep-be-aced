@@ -1,6 +1,6 @@
 use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, Vec2};
 
-use crate::utils::i18n::Texts;
+use crate::app::utils::i18n::Texts;
 use crate::views::pages::HomePage;
 
 pub fn update_banner(ui: &mut egui::Ui, page: &mut HomePage) {

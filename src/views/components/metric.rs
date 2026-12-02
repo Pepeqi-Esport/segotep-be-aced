@@ -1,6 +1,6 @@
 //! Display metrics selectable on the Home page.
 
-use crate::utils::i18n::Language;
+use crate::app::utils::i18n::Language;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Metric {

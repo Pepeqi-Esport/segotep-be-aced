@@ -5,7 +5,7 @@
 use eframe::egui::{self, ColorImage, TextureHandle, TextureOptions};
 use image::imageops::FilterType;
 
-const LOGO_PNG: &[u8] = include_bytes!("../../assets/images/logo/logo-256.png");
+const LOGO_PNG: &[u8] = include_bytes!("../../../assets/images/logo/logo-256.png");
 
 fn decode_rgba(size: u32) -> (Vec<u8>, u32, u32) {
     let img = image::load_from_memory(LOGO_PNG)

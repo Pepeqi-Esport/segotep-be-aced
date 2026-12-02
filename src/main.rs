@@ -2,10 +2,8 @@
 // console for easier logging. CLI subcommands re-attach/allocate a console.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod app;
 mod config;
-mod helpers;
-mod services;
-mod utils;
 mod views;
 
 use std::path::PathBuf;
@@ -16,15 +14,15 @@ use hidapi::HidApi;
 use tracing_subscriber::EnvFilter;
 
 use crate::config::AppConfig;
-use crate::helpers::admin_helper;
-use crate::helpers::dotnet_runtime_helper;
-use crate::helpers::payload_helper;
-use crate::services::background_service;
-use crate::services::daemon_service::{run_daemon, send_screen_state, DaemonOptions};
-use crate::services::device_service::{detect_default_mode, enumerate_devices};
-use crate::services::protocol_service::{format_hex, DeviceMode};
-use crate::services::sensor_service::SensorReader;
-use crate::utils::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCREEN_VID};
+use crate::app::helpers::admin_helper;
+use crate::app::helpers::dotnet_runtime_helper;
+use crate::app::helpers::payload_helper;
+use crate::app::services::background_service;
+use crate::app::services::daemon_service::{run_daemon, send_screen_state, DaemonOptions};
+use crate::app::services::device_service::{detect_default_mode, enumerate_devices};
+use crate::app::services::protocol_service::{format_hex, DeviceMode};
+use crate::app::services::sensor_service::SensorReader;
+use crate::app::utils::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCREEN_VID};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -154,7 +152,7 @@ fn main() -> Result<()> {
                 .encode_wide()
                 .chain(std::iter::once(0))
                 .collect();
-            let title: Vec<u16> = std::ffi::OsStr::new(crate::utils::constants::WINDOW_TITLE)
+            let title: Vec<u16> = std::ffi::OsStr::new(crate::app::utils::constants::WINDOW_TITLE)
                 .encode_wide()
                 .chain(std::iter::once(0))
                 .collect();
@@ -170,7 +168,7 @@ fn main() -> Result<()> {
     }
 
     // Ensure config.json exists beside the exe (migrate legacy TOML / theme.json).
-    let _ = crate::helpers::storage_helper::ensure_user_data()?;
+    let _ = crate::app::helpers::storage_helper::ensure_user_data()?;
     let config_path = if cli.config.is_absolute() {
         cli.config.clone()
     } else {
@@ -229,10 +227,10 @@ fn main() -> Result<()> {
         }
         Some(Commands::Validate { mode }) => cmd_validate(&cfg, mode.into())?,
         Some(Commands::InitConfig) => {
-            let (dir, _) = crate::helpers::storage_helper::ensure_user_data()?;
+            let (dir, _) = crate::app::helpers::storage_helper::ensure_user_data()?;
             println!(
                 "ensured {}",
-                crate::helpers::storage_helper::config_path(&dir).display()
+                crate::app::helpers::storage_helper::config_path(&dir).display()
             );
         }
     }
@@ -347,8 +345,8 @@ fn cmd_info(cfg: &AppConfig, mode: Option<ModeArg>) -> Result<()> {
 fn cmd_validate(cfg: &AppConfig, mode: DeviceMode) -> Result<()> {
     let mut sensors = SensorReader::new();
     let snap = sensors.poll();
-    let on = crate::services::protocol_service::build_report(mode, true, &cfg.flash, &snap, false);
-    let off = crate::services::protocol_service::build_report(mode, false, &cfg.flash, &snap, false);
+    let on = crate::app::services::protocol_service::build_report(mode, true, &cfg.flash, &snap, false);
+    let off = crate::app::services::protocol_service::build_report(mode, false, &cfg.flash, &snap, false);
 
     println!("mode={mode:?}");
     println!("sensors: {}", snap.summary_line());

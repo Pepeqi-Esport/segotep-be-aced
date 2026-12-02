@@ -2,8 +2,8 @@
 //! (`SendScreenValues` / `SendLatestValues`).
 
 use crate::config::FlashProfile;
-use crate::services::sensor_service::SensorSnapshot;
-use crate::utils::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCREEN_VID};
+use crate::app::services::sensor_service::SensorSnapshot;
+use crate::app::utils::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCREEN_VID};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DeviceMode {
@@ -119,7 +119,7 @@ pub fn format_hex(bytes: &[u8]) -> String {
 mod tests {
     use super::*;
     use crate::config::FlashProfile;
-    use crate::services::sensor_service::SensorSnapshot;
+    use crate::app::services::sensor_service::SensorSnapshot;
 
     #[test]
     fn screen_packet_matches_official_layout() {

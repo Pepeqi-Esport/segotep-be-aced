@@ -3,7 +3,7 @@
 use eframe::egui::{self, Color32, CornerRadius, Theme, ThemePreference, Vec2};
 use serde::{Deserialize, Serialize};
 
-use crate::utils::i18n::Language;
+use crate::app::utils::i18n::Language;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]

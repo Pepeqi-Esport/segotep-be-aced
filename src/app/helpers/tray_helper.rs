@@ -32,7 +32,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     TPM_LEFTALIGN, WM_NULL, WNDCLASSW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 
-use crate::utils::constants::WINDOW_TITLE;
+use crate::app::utils::constants::WINDOW_TITLE;
 
 static PENDING: Mutex<Vec<TrayAction>> = Mutex::new(Vec::new());
 static MENU_HOST_HWND: AtomicIsize = AtomicIsize::new(0);
@@ -141,7 +141,7 @@ pub fn dispose(tray: AppTray) {
 
 /// Kill every `segotep-be-aced.exe` / `sensor-bridge.exe` (including this process).
 pub fn kill_all_app_processes() {
-    crate::services::sensor_service::kill_all_sensor_bridges();
+    crate::app::services::sensor_service::kill_all_sensor_bridges();
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -398,5 +398,5 @@ pub fn show_window() {
 }
 
 fn make_icon() -> tray_icon::Icon {
-    crate::helpers::logo_helper::tray_icon()
+    crate::app::helpers::logo_helper::tray_icon()
 }

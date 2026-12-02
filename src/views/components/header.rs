@@ -3,8 +3,8 @@ use eframe::egui::{
     Vec2,
 };
 
-use crate::utils::i18n::Language;
-use crate::utils::theme::AppTheme;
+use crate::app::utils::i18n::Language;
+use crate::app::utils::theme::AppTheme;
 use crate::views::pages::HomePage;
 
 pub fn app_header(ui: &mut egui::Ui, page: &mut HomePage, logo: &TextureHandle) {

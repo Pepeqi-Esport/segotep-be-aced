@@ -1,6 +1,6 @@
 //! App update checks against the public updater API (see `.env`).
 
-use crate::helpers::path_helper::{is_setup_install, path_for_windows};
+use crate::app::helpers::path_helper::{is_setup_install, path_for_windows};
 use serde::Deserialize;
 use std::fs::File;
 use std::io::{copy, Write};

@@ -1,9 +1,5 @@
 //! Home page — owns UI state and implements `eframe::App` (like redis-manager).
 
-mod actions;
-mod theme;
-mod update;
-
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender};
 use std::time::{Duration, Instant};
@@ -11,21 +7,23 @@ use std::time::{Duration, Instant};
 use eframe::egui;
 use hidapi::{HidApi, HidDevice};
 
+use crate::app::controllers::home_controller::{
+    spawn_update_worker, UpdateAction, UpdateMsg,
+};
+use crate::app::helpers::autostart_helper;
+use crate::app::helpers::logo_helper;
+use crate::app::helpers::tray_helper::{self, AppTray, TrayAction};
+use crate::app::services::background_service;
+use crate::app::services::device_service::{detect_default_mode, open_be_aced};
+use crate::app::services::protocol_service::DeviceMode;
+use crate::app::services::sensor_service::{SensorReader, SensorSnapshot};
+use crate::app::services::update_service::UpdateInfo;
+use crate::app::utils::constants::{WINDOW_TITLE, WIN_H, WIN_MIN_H, WIN_MIN_W, WIN_W};
+use crate::app::utils::i18n::Language;
+use crate::app::utils::theme::{apply_theme, AppTheme, Palette};
 use crate::config::AppConfig;
-use crate::helpers::autostart_helper;
-use crate::helpers::logo_helper;
-use crate::helpers::tray_helper::{self, AppTray, TrayAction};
-use crate::services::background_service;
-use crate::services::device_service::{detect_default_mode, open_be_aced};
-use crate::services::protocol_service::DeviceMode;
-use crate::services::sensor_service::{SensorReader, SensorSnapshot};
-use crate::services::update_service::UpdateInfo;
-use crate::utils::constants::{WINDOW_TITLE, WIN_H, WIN_MIN_H, WIN_MIN_W, WIN_W};
-use crate::utils::i18n::Language;
-use crate::utils::theme::{apply_theme, AppTheme, Palette};
 use crate::views::components::Metric;
 use crate::views::layouts::main_layout;
-use crate::views::pages::home::update::{spawn_update_worker, UpdateAction, UpdateMsg};
 
 pub struct HomePage {
     pub(crate) cfg: AppConfig,
@@ -138,10 +136,6 @@ impl HomePage {
         page.request_check_update(true);
         page
     }
-
-    pub fn palette(&self) -> Palette {
-        self.palette
-    }
 }
 
 pub fn run_gui(
@@ -171,7 +165,7 @@ pub fn run_gui(
         WINDOW_TITLE,
         options,
         Box::new(move |cc| {
-            crate::utils::fonts::install(&cc.egui_ctx);
+            crate::app::utils::fonts::install(&cc.egui_ctx);
             let palette = apply_theme(&cc.egui_ctx, cfg.theme);
             let logo = logo_helper::load_texture(&cc.egui_ctx);
             let tray = match tray_helper::install(&cc.egui_ctx) {
