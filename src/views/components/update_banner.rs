@@ -1,22 +1,26 @@
 use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, Vec2};
 
-use crate::app::utils::i18n::Texts;
-use crate::views::pages::HomePage;
+use crate::app::states::HomeState;
+use crate::app::utils::locale::i18n::Texts;
 
-pub fn update_banner(ui: &mut egui::Ui, page: &mut HomePage) {
-    let Some(version) = page
+pub fn update_banner(ui: &mut egui::Ui, state: &mut HomeState) {
+    let Some(version) = state
         .update_available
         .as_ref()
         .map(|info| info.version.clone())
     else {
         return;
     };
-    let can_apply = page.can_apply_update();
-    let busy = page.update_busy;
-    let p = page.palette();
-    let t = page.t();
-    let title = Texts::with_version(t.update_available, &version);
-    let label = if busy { t.updating } else { t.update };
+    let can_apply = state.can_apply_update();
+    let busy = state.update_busy;
+    let p = state.palette();
+    let t = state.t();
+    let title = Texts::with_version(&t.update_available, &version);
+    let label = if busy {
+        t.updating.as_str()
+    } else {
+        t.update.as_str()
+    };
 
     egui::Frame::new()
         .fill(p.accent_soft)
@@ -33,7 +37,7 @@ pub fn update_banner(ui: &mut egui::Ui, page: &mut HomePage) {
                             .color(p.text),
                     );
                     ui.label(
-                        RichText::new(t.update_ready_body)
+                        RichText::new(&t.update_ready_body)
                             .size(12.0)
                             .color(p.muted),
                     );
@@ -51,7 +55,7 @@ pub fn update_banner(ui: &mut egui::Ui, page: &mut HomePage) {
                         )
                         .clicked()
                     {
-                        page.request_apply_update();
+                        state.request_apply_update();
                     }
                 });
             });

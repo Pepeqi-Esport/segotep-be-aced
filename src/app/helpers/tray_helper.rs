@@ -32,7 +32,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     TPM_LEFTALIGN, WM_NULL, WNDCLASSW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 
-use crate::app::utils::constants::WINDOW_TITLE;
+use crate::app::utils::app::constants::WINDOW_TITLE;
 
 static PENDING: Mutex<Vec<TrayAction>> = Mutex::new(Vec::new());
 static MENU_HOST_HWND: AtomicIsize = AtomicIsize::new(0);

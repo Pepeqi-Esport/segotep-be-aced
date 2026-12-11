@@ -1,22 +1,26 @@
-//! Home page controller — HID / tray / theme / update orchestration.
+//! Home page state & desktop orchestration (HID / tray / theme / update).
 
+use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
+use std::time::{Duration, Instant};
 
 use eframe::egui;
-use hidapi::HidApi;
+use hidapi::{HidApi, HidDevice};
 
-use crate::app::helpers::tray_helper;
+use crate::app::helpers::autostart_helper;
+use crate::app::helpers::tray_helper::{self, AppTray};
 use crate::app::services::background_service;
-use crate::app::services::device_service::{open_be_aced, write_report};
-use crate::app::services::protocol_service::build_report;
+use crate::app::services::device_service::{detect_default_mode, open_be_aced, write_report};
+use crate::app::services::protocol_service::{build_report, DeviceMode};
+use crate::app::services::sensor_service::{SensorReader, SensorSnapshot};
 use crate::app::services::update_service::{
     self, UpdateCheckResult, UpdateInfo, UpdateKind,
 };
-use crate::app::utils::i18n::{Language, Texts};
-use crate::app::utils::theme::{apply_theme, AppTheme, Palette};
-use crate::views::components::Metric;
-use crate::views::pages::HomePage;
+use crate::app::states::Metric;
+use crate::app::utils::locale::i18n::{Language, Texts};
+use crate::app::utils::ui::theme::{apply_theme, AppTheme, Palette};
+use crate::config::AppConfig;
 
 pub(crate) enum UpdateAction {
     Check { silent: bool },
@@ -73,8 +77,119 @@ pub(crate) fn spawn_update_worker() -> (Sender<UpdateAction>, Receiver<UpdateMsg
     (action_tx, msg_rx)
 }
 
-impl HomePage {
-    pub fn t(&self) -> Texts {
+pub struct HomeState {
+    pub(crate) cfg: AppConfig,
+    pub(crate) config_path: PathBuf,
+    pub(crate) theme: AppTheme,
+    pub(crate) language: Language,
+    pub(crate) palette: Palette,
+    pub(crate) resolved_dark: bool,
+    pub(crate) mode: DeviceMode,
+    pub(crate) sensors: SensorReader,
+    pub(crate) snap: SensorSnapshot,
+    pub(crate) device: Option<HidDevice>,
+    pub(crate) device_error: Option<String>,
+    pub(crate) last_tick: Instant,
+    pub(crate) interval: Duration,
+    pub(crate) screen_on: bool,
+    pub(crate) self_starting: bool,
+    pub(crate) active: Metric,
+    pub(crate) flash_flags: u8,
+    pub(crate) status: String,
+    pub(crate) quit_fully: bool,
+    /// How many UI frames the quit modal has been drawn (need a few before blocking exit).
+    pub(crate) quit_ui_frames: u32,
+    /// When the quit modal first appeared.
+    pub(crate) quit_since: Option<Instant>,
+    pub(crate) tray_hidden: bool,
+    pub(crate) tray: Option<AppTray>,
+    pub(crate) logo: egui::TextureHandle,
+    pub(crate) start_in_tray: bool,
+    pub(crate) update_busy: bool,
+    pub(crate) update_available: Option<UpdateInfo>,
+    pub(crate) pending_quit: bool,
+    pub(crate) update_tx: Sender<UpdateAction>,
+    pub(crate) update_rx: Receiver<UpdateMsg>,
+}
+
+impl HomeState {
+    pub fn new(
+        cfg: AppConfig,
+        config_path: PathBuf,
+        tray: Option<AppTray>,
+        logo: egui::TextureHandle,
+        palette: Palette,
+        start_in_tray: bool,
+    ) -> Self {
+        if !start_in_tray {
+            background_service::stop();
+        }
+
+        let api = HidApi::new().ok();
+        let mode = api
+            .as_ref()
+            .map(detect_default_mode)
+            .unwrap_or(DeviceMode::Screen);
+        let mut sensors = SensorReader::new();
+        let snap = sensors.poll();
+        let flash_flags = cfg.flash.flags;
+        let theme = cfg.theme;
+        let language = cfg.language;
+        let active = Metric::all()
+            .into_iter()
+            .find(|m| flash_flags & m.bit() != 0)
+            .unwrap_or(Metric::CpuTemp);
+
+        let (device, device_error) = match &api {
+            Some(api) => match open_be_aced(api, mode, cfg.vendor_id, cfg.product_id) {
+                Ok(d) => (Some(d), None),
+                Err(e) => (None, Some(e.to_string())),
+            },
+            None => (None, Some("hidapi init failed".into())),
+        };
+
+        let interval = Duration::from_millis(cfg.interval_ms.max(200));
+        let self_starting = autostart_helper::is_enabled();
+        let resolved_dark = palette.dark;
+        let (update_tx, update_rx) = spawn_update_worker();
+
+        let mut state = Self {
+            cfg,
+            config_path,
+            theme,
+            language,
+            palette,
+            resolved_dark,
+            mode,
+            sensors,
+            snap,
+            device,
+            device_error,
+            last_tick: Instant::now() - interval,
+            interval,
+            screen_on: true,
+            self_starting,
+            active,
+            flash_flags,
+            status: String::new(),
+            quit_fully: false,
+            quit_ui_frames: 0,
+            quit_since: None,
+            tray_hidden: false,
+            tray,
+            logo,
+            start_in_tray,
+            update_busy: false,
+            update_available: None,
+            pending_quit: false,
+            update_tx,
+            update_rx,
+        };
+        state.request_check_update(true);
+        state
+    }
+
+    pub fn t(&self) -> &'static Texts {
         self.language.t()
     }
 
@@ -90,10 +205,10 @@ impl HomePage {
         let t = self.t();
         match self.cfg.save(&self.config_path) {
             Ok(()) => {
-                self.status = Texts::with_theme(t.theme_saved, theme.label(self.language));
+                self.status = Texts::with_theme(&t.theme_saved, theme.label(self.language));
             }
             Err(err) => {
-                self.status = Texts::with_error(t.theme_save_failed, &err.to_string());
+                self.status = Texts::with_error(&t.theme_save_failed, &err.to_string());
             }
         }
     }
@@ -103,7 +218,7 @@ impl HomePage {
         self.cfg.language = language;
         let t = self.t();
         if let Err(err) = self.cfg.save(&self.config_path) {
-            self.status = Texts::with_error(t.language_save_failed, &err.to_string());
+            self.status = Texts::with_error(&t.language_save_failed, &err.to_string());
         }
     }
 
@@ -124,7 +239,7 @@ impl HomePage {
         }
         self.update_busy = true;
         if !silent {
-            self.status = self.t().checking_updates.into();
+            self.status = self.t().checking_updates.clone();
         }
         let _ = self.update_tx.send(UpdateAction::Check { silent });
     }
@@ -137,7 +252,7 @@ impl HomePage {
             return;
         }
         self.update_busy = true;
-        self.status = self.t().downloading_update.into();
+        self.status = self.t().downloading_update.clone();
 
         // Release HID / sensors so files are not locked during replace.
         self.device = None;
@@ -161,13 +276,13 @@ impl HomePage {
                         Ok(UpdateCheckResult::UpToDate { current }) => {
                             self.update_available = None;
                             if !silent {
-                                self.status = Texts::with_version(t.up_to_date, &current);
+                                self.status = Texts::with_version(&t.up_to_date, &current);
                             }
                         }
                         Ok(UpdateCheckResult::Available(info)) => {
                             let version = info.version.clone();
                             self.update_available = Some(info);
-                            self.status = Texts::with_version(t.update_is_available, &version);
+                            self.status = Texts::with_version(&t.update_is_available, &version);
                         }
                         Err(message) => {
                             if !silent {
@@ -180,13 +295,15 @@ impl HomePage {
                     self.update_busy = false;
                     let t = self.t();
                     if ok {
-                        self.status = if let Some(version) = message.strip_prefix("installer:") {
-                            Texts::with_version(t.updating_via_installer, version)
+                        if let Some(version) = message.strip_prefix("installer:") {
+                            self.status =
+                                Texts::with_version(&t.updating_via_installer, version);
                         } else if let Some(version) = message.strip_prefix("portable:") {
-                            Texts::with_version(t.updating_will_restart, version)
+                            self.status =
+                                Texts::with_version(&t.updating_will_restart, version);
                         } else {
-                            message
-                        };
+                            self.status = message;
+                        }
                         self.pending_quit = quit;
                     } else {
                         self.status = t.error(&message);
@@ -271,10 +388,6 @@ impl HomePage {
             match write_report(dev, &report) {
                 Ok(()) => {
                     self.device_error = None;
-                    self.status = format!(
-                        "Synced · {}",
-                        crate::app::services::protocol_service::format_hex(&report)
-                    );
                 }
                 Err(e) => {
                     self.status = format!("Write failed: {e}");
@@ -293,8 +406,8 @@ impl HomePage {
         }
         self.quit_fully = true;
         self.quit_ui_frames = 0;
-        self.quit_since = Some(std::time::Instant::now());
-        self.status = self.t().shutting_down.into();
+        self.quit_since = Some(Instant::now());
+        self.status = self.t().shutting_down.clone();
     }
 
     /// Blocking shutdown: sensors, kernel driver, tray, then exit.
@@ -324,7 +437,7 @@ impl HomePage {
         if self.last_tick.elapsed() < self.interval {
             return;
         }
-        self.last_tick = std::time::Instant::now();
+        self.last_tick = Instant::now();
         self.snap = self.sensors.poll();
         self.push_hid();
     }

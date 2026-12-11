@@ -1,5 +1,4 @@
-//! UI layer — same shape as redis-manager:
-//! `pages` own state · `layouts` compose · `components` render.
+//! UI layer: `pages` host `eframe::App` · `layouts` compose · `components` render.
 
 pub mod components;
 pub mod layouts;

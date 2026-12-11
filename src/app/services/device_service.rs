@@ -2,7 +2,7 @@ use anyhow::{bail, Context, Result};
 use hidapi::{HidApi, HidDevice};
 
 use crate::app::services::protocol_service::DeviceMode;
-use crate::app::utils::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCREEN_VID};
+use crate::app::utils::app::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCREEN_VID};
 
 #[derive(Debug, Clone)]
 pub struct HidDeviceInfo {

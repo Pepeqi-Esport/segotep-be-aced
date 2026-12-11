@@ -4,3 +4,7 @@
 /sensor-bridge/bin/
 /sensor-bridge/obj/
 /installer/app.ico
+
+.cursor/
+
+graphify-out/

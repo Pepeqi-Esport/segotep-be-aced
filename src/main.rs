@@ -22,7 +22,7 @@ use crate::app::services::daemon_service::{run_daemon, send_screen_state, Daemon
 use crate::app::services::device_service::{detect_default_mode, enumerate_devices};
 use crate::app::services::protocol_service::{format_hex, DeviceMode};
 use crate::app::services::sensor_service::SensorReader;
-use crate::app::utils::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCREEN_VID};
+use crate::app::utils::app::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCREEN_VID};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -152,7 +152,7 @@ fn main() -> Result<()> {
                 .encode_wide()
                 .chain(std::iter::once(0))
                 .collect();
-            let title: Vec<u16> = std::ffi::OsStr::new(crate::app::utils::constants::WINDOW_TITLE)
+            let title: Vec<u16> = std::ffi::OsStr::new(crate::app::utils::app::constants::WINDOW_TITLE)
                 .encode_wide()
                 .chain(std::iter::once(0))
                 .collect();

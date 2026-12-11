@@ -3,13 +3,14 @@ use eframe::egui::{
     Vec2,
 };
 
-use crate::app::utils::i18n::Language;
-use crate::app::utils::theme::AppTheme;
-use crate::views::pages::HomePage;
+use crate::app::services::update_service::current_version;
+use crate::app::states::HomeState;
+use crate::app::utils::locale::i18n::Language;
+use crate::app::utils::ui::theme::{AppTheme, Palette};
 
-pub fn app_header(ui: &mut egui::Ui, page: &mut HomePage, logo: &TextureHandle) {
-    let p = page.palette();
-    let t = page.t();
+pub fn app_header(ui: &mut egui::Ui, state: &mut HomeState, logo: &TextureHandle) {
+    let p = state.palette();
+    let t = state.t();
     ui.horizontal(|ui| {
         ui.add(
             egui::Image::from_texture(egui::load::SizedTexture::new(
@@ -28,34 +29,45 @@ pub fn app_header(ui: &mut egui::Ui, page: &mut HomePage, logo: &TextureHandle) 
                     .color(p.text),
             );
             ui.label(
-                RichText::new(t.app_subtitle)
+                RichText::new(&t.app_subtitle)
                     .size(13.0)
                     .color(p.muted),
             );
         });
 
-        // right_to_left: Connected → Language → Theme (visual L→R: Theme, Language, Connected)
+        // right_to_left: Connected → Language → Theme → Version
+        // (visual L→R: Version, Theme, Language, Connected)
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            connection_status(ui, page);
+            connection_status(ui, state);
             ui.add_space(8.0);
-            language_selector(ui, page);
+            language_selector(ui, state);
             ui.add_space(6.0);
-            theme_selector(ui, page);
+            theme_selector(ui, state);
+            ui.add_space(6.0);
+            version_label(ui, p);
         });
     });
 }
 
-fn connection_status(ui: &mut egui::Ui, page: &HomePage) {
-    let p = page.palette();
-    let t = page.t();
-    let connected = page.device.is_some();
-    let (dot, label) = if connected {
-        (p.ok, t.connected)
+fn version_label(ui: &mut egui::Ui, p: Palette) {
+    ui.label(
+        RichText::new(format!("v{}", current_version()))
+            .size(12.5)
+            .color(p.muted),
+    );
+}
+
+fn connection_status(ui: &mut egui::Ui, state: &HomeState) {
+    let p = state.palette();
+    let t = state.t();
+    let connected = state.device.is_some();
+    let (dot, label, bg) = if connected {
+        (p.ok, t.connected.as_str(), p.ok_bg)
     } else {
-        (p.warn, t.device_offline)
+        (p.warn, t.device_offline.as_str(), p.warn_bg)
     };
     Frame::NONE
-        .fill(if connected { p.ok_bg } else { p.warn_bg })
+        .fill(bg)
         .corner_radius(CornerRadius::same(255))
         .inner_margin(Margin::symmetric(10, 5))
         .show(ui, |ui| {
@@ -67,9 +79,9 @@ fn connection_status(ui: &mut egui::Ui, page: &HomePage) {
         });
 }
 
-fn language_selector(ui: &mut egui::Ui, page: &mut HomePage) {
-    let p = page.palette();
-    let mut selected = page.language;
+fn language_selector(ui: &mut egui::Ui, state: &mut HomeState) {
+    let p = state.palette();
+    let mut selected = state.language;
     ComboBox::from_id_salt("header_language")
         .selected_text(RichText::new(selected.label()).size(12.5).color(p.text))
         .width(96.0)
@@ -78,27 +90,27 @@ fn language_selector(ui: &mut egui::Ui, page: &mut HomePage) {
                 ui.selectable_value(&mut selected, lang, lang.label());
             }
         });
-    if selected != page.language {
-        page.set_language(selected);
+    if selected != state.language {
+        state.set_language(selected);
     }
 }
 
-fn theme_selector(ui: &mut egui::Ui, page: &mut HomePage) {
-    let p = page.palette();
-    let mut selected = page.theme;
+fn theme_selector(ui: &mut egui::Ui, state: &mut HomeState) {
+    let p = state.palette();
+    let mut selected = state.theme;
     ComboBox::from_id_salt("header_theme")
         .selected_text(
-            RichText::new(selected.label(page.language))
+            RichText::new(selected.label(state.language))
                 .size(12.5)
                 .color(p.text),
         )
         .width(88.0)
         .show_ui(ui, |ui| {
             for pref in AppTheme::ALL {
-                ui.selectable_value(&mut selected, pref, pref.label(page.language));
+                ui.selectable_value(&mut selected, pref, pref.label(state.language));
             }
         });
-    if selected != page.theme {
-        page.set_theme(ui.ctx(), selected);
+    if selected != state.theme {
+        state.set_theme(ui.ctx(), selected);
     }
 }

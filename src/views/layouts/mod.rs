@@ -1,3 +1,3 @@
-mod main_layout;
+mod main;
 
-pub use main_layout::main_layout;
+pub use main::main_layout;

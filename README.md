@@ -118,7 +118,7 @@ RUST_LOG=debug cargo run --release -- daemon --once
 .
 ├── official/              # vendor app (do not modify)
 ├── sensor-bridge/         # .NET 8 LibreHardwareMonitor sidecar
-├── assets/images/logo/    # app icon + in-window logo
+├── assets/images/         # app icon (logo.ico) + master logo (logo.png)
 ├── assets/fonts/          # Inter (UI typeface) + OFL license
 ├── installer/             # Inno Setup script (be-aced.iss)
 ├── scripts/               # build-installer.ps1
@@ -129,9 +129,13 @@ RUST_LOG=debug cargo run --release -- daemon --once
 ├── Cargo.toml
 └── src/
     ├── main.rs            # CLI + entry
-    ├── config/            # AppConfig, flash, sensors, theme
-    ├── services/          # HID, protocol, sensors, daemon, background
-    ├── helpers/           # admin, tray, autostart, payload, storage
-    ├── utils/             # constants, fonts, theme palette
+    ├── app/
+    │   ├── api/           # external updater HTTP client
+    │   ├── helpers/       # admin, tray, autostart, logo, payload, storage
+    │   ├── services/      # HID, protocol, sensors, daemon, background, update
+    │   ├── states/        # desktop state (HomeState, Metric)
+    │   └── utils/         # modular utils (app/constants, locale/i18n, ui/fonts+theme)
+    ├── config/            # AppConfig, flash, sensors
+    ├── locale/            # JSON translations (en.json, id.json)
     └── views/             # egui pages / layouts / components
 ```

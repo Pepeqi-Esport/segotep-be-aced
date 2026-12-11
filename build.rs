@@ -21,12 +21,17 @@ fn main() {
     println!("cargo:rerun-if-changed=sensor-bridge/sensor-bridge.csproj");
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=be-aced.toml");
-    println!("cargo:rerun-if-changed=assets/images/logo/logo.png");
+    println!("cargo:rerun-if-changed=assets/images/logo.png");
+    println!("cargo:rerun-if-changed=assets/images/logo.ico");
     embed_dotenv();
 
-    // Same as s3-manager: derive logo-256.png for logo_helper from the master PNG.
-    if let Err(err) = generate_logo_256() {
-        panic!("failed to generate logo-256.png: {err}");
+    // Only generate logo.ico from logo.png if logo.ico does not exist yet,
+    // so a custom user-provided assets/images/logo.ico is never overwritten.
+    let logo_ico = Path::new("assets/images/logo.ico");
+    if !logo_ico.is_file() {
+        if let Err(err) = write_ico("assets/images/logo.png", logo_ico) {
+            panic!("failed to generate assets/images/logo.ico: {err}");
+        }
     }
 
     let out_dir = PathBuf::from(env::var("OUT_DIR").unwrap());
@@ -64,19 +69,6 @@ fn embed_dotenv() {
     }
 }
 
-/// Resize the master logo into the 256² asset used by `logo_helper`.
-fn generate_logo_256() -> Result<(), Box<dyn std::error::Error>> {
-    const SRC: &str = "assets/images/logo/logo.png";
-    const DST: &str = "assets/images/logo/logo-256.png";
-
-    let src = image::open(SRC)?.to_rgba8();
-    let resized =
-        image::imageops::resize(&src, 256, 256, image::imageops::FilterType::Lanczos3);
-    resized.save(DST)?;
-    println!("cargo:rerun-if-changed={DST}");
-    Ok(())
-}
-
 fn write_ico(png_path: &str, ico_path: &Path) -> Result<(), Box<dyn std::error::Error>> {
     // Multi-size classic ICO (not PNG-compressed alone) so Explorer / taskbar
     // get a usable RT_GROUP_ICON under mingw windres.
@@ -97,8 +89,8 @@ fn embed_admin_manifest(out_dir: &Path) {
     let mut res = winres::WindowsResource::new();
 
     let ico_path = out_dir.join("app_icon.ico");
-    match write_ico("assets/images/logo/logo.png", &ico_path) {
-        Ok(()) => {
+    match fs::copy("assets/images/logo.ico", &ico_path) {
+        Ok(_) => {
             // windres is picky about separators in the generated .rc path.
             let icon_path = ico_path.to_string_lossy().replace('/', "\\");
             res.set_icon(&icon_path);

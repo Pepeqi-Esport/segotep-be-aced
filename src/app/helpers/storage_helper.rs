@@ -14,7 +14,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::config::{AppConfig, FlashProfile, SensorMapping};
 use crate::app::helpers::payload_helper;
-use crate::app::utils::theme::AppTheme;
+use crate::app::utils::ui::theme::AppTheme;
 
 pub const CONFIG_FILE: &str = "config.json";
 pub const LEGACY_THEME_FILE: &str = "theme.json";
@@ -80,7 +80,7 @@ fn migrate_legacy_toml(dir: &Path) -> Result<()> {
     let config = AppConfig {
         interval_ms: legacy.interval_ms.unwrap_or(1000),
         theme: legacy.theme.unwrap_or_default(),
-        language: crate::app::utils::i18n::Language::English,
+        language: crate::app::utils::locale::i18n::Language::English,
         flash: legacy.flash.unwrap_or_default(),
         sensors: legacy.sensors.unwrap_or_default(),
         vendor_id: legacy.vendor_id,

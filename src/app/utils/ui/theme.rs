@@ -3,7 +3,7 @@
 use eframe::egui::{self, Color32, CornerRadius, Theme, ThemePreference, Vec2};
 use serde::{Deserialize, Serialize};
 
-use crate::app::utils::i18n::Language;
+use crate::app::utils::locale::i18n::Language;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
@@ -20,9 +20,9 @@ impl AppTheme {
     pub fn label(self, language: Language) -> &'static str {
         let t = language.t();
         match self {
-            Self::Light => t.theme_light,
-            Self::Dark => t.theme_dark,
-            Self::System => t.theme_system,
+            Self::Light => &t.theme_light,
+            Self::Dark => &t.theme_dark,
+            Self::System => &t.theme_system,
         }
     }
 
@@ -93,9 +93,7 @@ impl Palette {
         let theme = match preference {
             AppTheme::Light => Theme::Light,
             AppTheme::Dark => Theme::Dark,
-            AppTheme::System => ctx
-                .system_theme()
-                .unwrap_or(Theme::Light),
+            AppTheme::System => ctx.system_theme().unwrap_or(Theme::Light),
         };
         match theme {
             Theme::Dark => Self::dark(),

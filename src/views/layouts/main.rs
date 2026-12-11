@@ -1,38 +1,37 @@
 use eframe::egui::{self, Color32, CornerRadius, Frame, Margin, RichText, Stroke, vec2};
 
-use crate::views::components::{
-    app_header, live_reading_panel, metrics_panel, overview_panel, settings_panel, update_banner,
-};
-use crate::views::pages::HomePage;
+use crate::app::states::HomeState;
+use crate::views::components::{app_header, metrics_panel, settings_panel, update_banner};
 
-pub fn main_layout(ui: &mut egui::Ui, page: &mut HomePage) {
-    let p = page.palette();
+pub fn main_layout(ui: &mut egui::Ui, state: &mut HomeState) {
+    let p = state.palette();
     egui::CentralPanel::default()
         .frame(Frame::NONE.fill(p.bg).inner_margin(Margin::same(20)))
         .show(ui, |ui| {
-            let logo = page.logo.clone();
-            app_header(ui, page, &logo);
+            let logo = state.logo.clone();
+            app_header(ui, state, &logo);
             ui.add_space(16.0);
-            update_banner(ui, page);
+            update_banner(ui, state);
 
             ui.columns(2, |cols| {
                 let (left, right) = cols.split_at_mut(1);
                 left[0].vertical(|ui| {
-                    metrics_panel(ui, page);
-                    ui.add_space(12.0);
-                    settings_panel(ui, page);
+                    metrics_panel(ui, state);
                 });
                 right[0].vertical(|ui| {
-                    live_reading_panel(ui, page);
-                    ui.add_space(12.0);
-                    overview_panel(ui, page);
+                    settings_panel(ui, state);
                 });
             });
+
+            if !state.status.is_empty() {
+                ui.add_space(12.0);
+                ui.label(RichText::new(&state.status).size(12.0).color(p.muted));
+            }
         });
 
-    if page.quit_fully {
-        let p = page.palette();
-        let t = page.t();
+    if state.quit_fully {
+        let p = state.palette();
+        let t = state.t();
         egui::Modal::new(egui::Id::unique("quit_modal"))
             .backdrop_color(Color32::from_black_alpha(160))
             .frame(
@@ -48,22 +47,22 @@ pub fn main_layout(ui: &mut egui::Ui, page: &mut HomePage) {
                     ui.add(egui::Spinner::new().size(32.0).color(p.accent));
                     ui.add_space(14.0);
                     ui.label(
-                        RichText::new(t.shutting_down)
+                        RichText::new(&t.shutting_down)
                             .size(16.0)
                             .strong()
                             .color(p.text),
                     );
                     ui.add_space(6.0);
                     ui.label(
-                        RichText::new(t.stopping_sensors)
+                        RichText::new(&t.stopping_sensors)
                             .size(12.0)
                             .color(p.muted),
                     );
                 });
             });
-        page.quit_ui_frames = page.quit_ui_frames.saturating_add(1);
-        if page.quit_since.is_none() {
-            page.quit_since = Some(std::time::Instant::now());
+        state.quit_ui_frames = state.quit_ui_frames.saturating_add(1);
+        if state.quit_since.is_none() {
+            state.quit_since = Some(std::time::Instant::now());
         }
     }
 }

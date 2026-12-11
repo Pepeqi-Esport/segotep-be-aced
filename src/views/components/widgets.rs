@@ -4,7 +4,7 @@ use eframe::egui::{
     self, Align, Color32, CornerRadius, Frame, Layout, Margin, RichText, Sense, Stroke, Vec2,
 };
 
-use crate::app::utils::theme::Palette;
+use crate::app::utils::ui::theme::Palette;
 
 pub fn section_card(
     ui: &mut egui::Ui,
@@ -22,16 +22,6 @@ pub fn section_card(
             ui.add_space(10.0);
             add_contents(ui);
         });
-}
-
-pub fn overview_line(ui: &mut egui::Ui, p: &Palette, label: &str, value: &str) {
-    ui.horizontal(|ui| {
-        ui.label(RichText::new(label).size(13.0).color(p.muted));
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            ui.label(RichText::new(value).size(13.0).strong().color(p.text));
-        });
-    });
-    ui.add_space(6.0);
 }
 
 pub fn toggle_row(ui: &mut egui::Ui, p: &Palette, label: &str, on: &mut bool) {

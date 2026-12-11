@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 use super::flash_profile::FlashProfile;
 use super::sensor_mapping::SensorMapping;
 use crate::app::helpers::storage_helper;
-use crate::app::utils::i18n::Language;
-use crate::app::utils::theme::AppTheme;
+use crate::app::utils::locale::i18n::Language;
+use crate::app::utils::ui::theme::AppTheme;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppConfig {

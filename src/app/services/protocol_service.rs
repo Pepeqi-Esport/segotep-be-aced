@@ -3,7 +3,7 @@
 
 use crate::config::FlashProfile;
 use crate::app::services::sensor_service::SensorSnapshot;
-use crate::app::utils::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCREEN_VID};
+use crate::app::utils::app::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCREEN_VID};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DeviceMode {

@@ -1,4 +1,3 @@
-pub mod constants;
-pub mod fonts;
-pub mod i18n;
-pub mod theme;
+pub mod app;
+pub mod locale;
+pub mod ui;
