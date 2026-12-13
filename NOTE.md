@@ -72,33 +72,3 @@
   "message": "{error_message}",
 }
 ```
-
-# Latest Porting
-
-### Bug Fixes
-- **Windows titlebar ganda / Windhawk** — mencegah tombol titlebar Windows muncul dua kali saat memakai Windhawk.
-- **Made for Kids playback** — fallback ke iOS Producer agar lagu Made for Kids bisa diputar tanpa error "not available".
-- **Animated covers salah album** — memastikan animated cover hanya diambil dari album lagu itu sendiri, bukan album lain dari artis yang sama.
-- **Shortcut `L` di Now Playing** — menyamakan perilaku `L` dengan tombol Lyrics (switch Lyrics ↔ Art tanpa menutup Now Playing/fullscreen).
-- **Hapus Musixmatch** — Musixmatch dihapus dari daftar sumber aktif & Settings karena API-nya sudah mati (lirik Musixmatch yang sudah tersimpan offline di file unduhan tetap bisa dibaca).
-- **Lyrics retiming untuk versi slowed/sped-up** — otomatis mengambil lirik LRCLib versi asli dan menyinkronkannya ke durasi lagu (*Timed from the original*).
-- **Downloads `.m4a` Windows Media Player fix** — merapikan MP4 terfragmentasi (DASH) menjadi `.m4a` polos agar bisa diputar di Windows Media Player & menampilkan bitrate di Explorer (file lama otomatis dirapikan di background).
-- **Offline cover fallback dari tag file** — lagu unduhan yang cover-nya gagal dimuat (saat offline) otomatis menampilkan cover yang tertanam di filenya (`song-cover://`).
-- **Downloads `.m4a` / `.opus` fixes** — perbaikan format Opus, metadata, dan kestabilan unduhan.
-
-### Fitur / Peningkatan
-- **Windows RTSS overlay opt-out** — toggle di Settings › Advanced untuk menonaktifkan hook RivaTuner Statistics Server.
-- **Windows auto-start saat login** — opsi buka otomatis saat masuk Windows (*In a window* / *Minimized* / *In the tray*) via Registry `HKCU\...\Run`.
-- **Reverb** — efek Reverb (*Room* / *Hall* / *Big hall*) di Settings & popup player bar.
-- **Ikon tombol Speed di player bar** — ikon `sliders-horizontal` yang menyala saat speed/pitch/reverb diubah, beserta detail di tooltip.
-- **Shortcut `Q` untuk Queue** — tombol `Q` untuk buka/tutup antrean.
-- **Highlight playlist aktif di Sidebar** — nama playlist yang sedang diputar diberi warna aksen.
-- **Link dengan timestamp `?t=90` / `&t=1m30s`** — membuka tautan YouTube/YTM langsung mulai di detik yang ditentukan.
-- **NetEase Cloud Music + terjemahan Mandarin & pencarian** — dukungan lirik kata-per-kata (YRC), baris, terjemahan Mandarin & romanisasi dari NetEase (default mati, bisa diaktifkan di Settings › Lyrics sources).
-- **Chromecast** — casting audio ke perangkat Chromecast di jaringan lokal.
-- **Now Playing: tab Related** — tab lagu/album terkait di layar Now Playing.
-- **Playlists & Albums** — Play next & Add to queue, Radio, tanda centang di Add to playlist.
-- **Search** — tombol Load more, menu klik kanan, search bar di tengah.
-- **Songs / Artists / Library** — Song info credits, Go to album, Artist Load more, tombol Play/Shuffle di Library.
-- **UI & Navigasi** — menu `⋮` di Mini player, drag lebar Sidebar, link album & area grab di Player bar, middle-click autoscroll, opsi antrean Jam.
-- **Finalisasi** — update `FORK.md` ke `Release: 0.4.1`, bersihkan sisa `src/app/services/`, dan verifikasi full `cargo test`.
