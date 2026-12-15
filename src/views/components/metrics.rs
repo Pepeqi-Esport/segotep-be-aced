@@ -1,6 +1,6 @@
 use eframe::egui;
 
-use crate::app::states::HomeState;
+use crate::app::states::home_state::HomeState;
 use crate::views::components::widgets::{metric_row, section_card};
 
 pub fn metrics_panel(ui: &mut egui::Ui, state: &mut HomeState) {

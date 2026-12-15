@@ -1,7 +1,10 @@
 use eframe::egui::{self, Color32, CornerRadius, Frame, Margin, RichText, Stroke, vec2};
 
-use crate::app::states::HomeState;
-use crate::views::components::{app_header, metrics_panel, settings_panel, update_banner};
+use crate::app::states::home_state::HomeState;
+use crate::views::components::{
+    header::app_header, metrics::metrics_panel, settings::settings_panel,
+    update_banner::update_banner,
+};
 
 pub fn main_layout(ui: &mut egui::Ui, state: &mut HomeState) {
     let p = state.palette();

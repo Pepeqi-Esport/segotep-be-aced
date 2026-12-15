@@ -9,11 +9,11 @@ use crate::app::helpers::autostart_helper;
 use crate::app::helpers::logo_helper;
 use crate::app::helpers::tray_helper::{self, TrayAction};
 use crate::app::services::background_service;
-use crate::app::states::HomeState;
+use crate::app::states::home_state::HomeState;
 use crate::app::utils::app::constants::{WINDOW_TITLE, WIN_H, WIN_MIN_H, WIN_MIN_W, WIN_W};
 use crate::app::utils::ui::{fonts, theme::apply_theme};
-use crate::config::AppConfig;
-use crate::views::layouts::main_layout;
+use crate::config::app::AppConfig;
+use crate::views::layouts::main::main_layout;
 
 pub struct HomePage {
     pub(crate) state: HomeState,

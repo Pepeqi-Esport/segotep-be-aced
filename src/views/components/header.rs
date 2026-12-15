@@ -4,7 +4,7 @@ use eframe::egui::{
 };
 
 use crate::app::services::update_service::current_version;
-use crate::app::states::HomeState;
+use crate::app::states::home_state::HomeState;
 use crate::app::utils::locale::i18n::Language;
 use crate::app::utils::ui::theme::{AppTheme, Palette};
 

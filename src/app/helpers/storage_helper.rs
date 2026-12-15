@@ -12,7 +12,9 @@ use anyhow::{Context, Result};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
-use crate::config::{AppConfig, FlashProfile, SensorMapping};
+use crate::config::app::AppConfig;
+use crate::config::flash_profile::FlashProfile;
+use crate::config::sensor_mapping::SensorMapping;
 use crate::app::helpers::payload_helper;
 use crate::app::utils::ui::theme::AppTheme;
 

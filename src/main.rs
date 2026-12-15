@@ -13,7 +13,7 @@ use clap::{Parser, Subcommand, ValueEnum};
 use hidapi::HidApi;
 use tracing_subscriber::EnvFilter;
 
-use crate::config::AppConfig;
+use crate::config::app::AppConfig;
 use crate::app::helpers::admin_helper;
 use crate::app::helpers::dotnet_runtime_helper;
 use crate::app::helpers::payload_helper;
@@ -184,7 +184,7 @@ fn main() -> Result<()> {
 
     match cli.command {
         None | Some(Commands::Gui) => {
-            crate::views::run_gui(cfg, config_path, cli.tray)
+            crate::views::pages::home::index_page::run_gui(cfg, config_path, cli.tray)
                 .map_err(|e| anyhow::anyhow!("GUI error: {e}"))?;
         }
         Some(Commands::List) => cmd_list()?,

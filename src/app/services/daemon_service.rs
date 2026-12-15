@@ -4,7 +4,7 @@ use std::time::Duration;
 use anyhow::{Context, Result};
 use hidapi::HidApi;
 
-use crate::config::AppConfig;
+use crate::config::app::AppConfig;
 use crate::app::services::device_service::{open_be_aced, write_report};
 use crate::app::services::protocol_service::{build_report, format_hex, DeviceMode};
 use crate::app::services::sensor_service::SensorReader;

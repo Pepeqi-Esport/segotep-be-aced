@@ -1,6 +1,6 @@
 use eframe::egui::{self, Color32, CornerRadius, RichText, Stroke, Vec2};
 
-use crate::app::states::HomeState;
+use crate::app::states::home_state::HomeState;
 use crate::app::utils::locale::i18n::Texts;
 
 pub fn update_banner(ui: &mut egui::Ui, state: &mut HomeState) {

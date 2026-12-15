@@ -17,10 +17,10 @@ use crate::app::services::sensor_service::{SensorReader, SensorSnapshot};
 use crate::app::services::update_service::{
     self, UpdateCheckResult, UpdateInfo, UpdateKind,
 };
-use crate::app::states::Metric;
+use crate::app::states::metric_state::Metric;
 use crate::app::utils::locale::i18n::{Language, Texts};
 use crate::app::utils::ui::theme::{apply_theme, AppTheme, Palette};
-use crate::config::AppConfig;
+use crate::config::app::AppConfig;
 
 pub(crate) enum UpdateAction {
     Check { silent: bool },

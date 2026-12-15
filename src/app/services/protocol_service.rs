@@ -1,7 +1,7 @@
 //! HID report builders reconstructed from official `LEDDisplay.Form1`
 //! (`SendScreenValues` / `SendLatestValues`).
 
-use crate::config::FlashProfile;
+use crate::config::flash_profile::FlashProfile;
 use crate::app::services::sensor_service::SensorSnapshot;
 use crate::app::utils::app::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCREEN_VID};
 
@@ -118,7 +118,7 @@ pub fn format_hex(bytes: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::FlashProfile;
+    use crate::config::flash_profile::FlashProfile;
     use crate::app::services::sensor_service::SensorSnapshot;
 
     #[test]

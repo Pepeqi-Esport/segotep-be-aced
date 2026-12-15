@@ -1,5 +1,6 @@
 # Shortcuts (npm-style): cargo <alias>
-#   cargo release  → portable + setup (windows x64/arm64) → dist\
+#   cargo release  → installer + portable for arches enabled in .env
+#     BUILD_WINDOWS_X64 / BUILD_WINDOWS_ARM64 → dist\
 # (shell aliases with "!" are not supported by current Cargo — use xtask)
 
 [alias]

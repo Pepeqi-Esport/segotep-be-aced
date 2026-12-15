@@ -45,17 +45,23 @@ Then run:
 
 Approve the UAC prompt (Administrator) — required for CPU temperature/power and reliable HID access, same as official. The app also checks for the **. NET 8 Windows Desktop** runtime used by `sensor-bridge` and can offer to install it.
 
-### Windows release (4 artifacts)
+### Windows release (installer + portable)
 
-Produces portable + setup for x64 and ARM64 under `dist\`:
+Builds are controlled by `.env`:
 
-- `segotep-be-aced-setup-{version}-x64.exe`
-- `segotep-be-aced-portable-{version}-x64.exe`
-- `segotep-be-aced-setup-{version}-arm64.exe`
-- `segotep-be-aced-portable-{version}-arm64.exe`
+```env
+BUILD_WINDOWS_X64=true
+BUILD_WINDOWS_ARM64=false
+```
 
-1. Install [Inno Setup 7](https://jrsoftware.org/isinfo.php) and Visual Studio ARM64 MSVC tools
-2. From the repo root:
+For each enabled arch, both packages are written under `dist\`:
+
+- `segotep-be-aced-setup-{version}-x64.exe` / `-arm64.exe`
+- `segotep-be-aced-portable-{version}-x64.exe` / `-arm64.exe`
+
+1. Install [Inno Setup 7](https://jrsoftware.org/isinfo.php)
+2. If `BUILD_WINDOWS_ARM64=true`, also install Visual Studio ARM64 MSVC tools
+3. From the repo root:
 
 ```powershell
 cargo release

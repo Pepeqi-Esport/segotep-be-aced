@@ -1,11 +1,13 @@
-﻿# Build Windows x64 + ARM64 release artifacts into dist\:
-#   segotep-be-aced-portable-{version}-x64.exe
-#   segotep-be-aced-portable-{version}-arm64.exe
-#   segotep-be-aced-setup-{version}-x64.exe   (Inno Setup)
-#   segotep-be-aced-setup-{version}-arm64.exe   (Inno Setup)
+﻿# Build Windows release artifacts into dist\ based on .env flags:
+#   BUILD_WINDOWS_X64=true|false
+#   BUILD_WINDOWS_ARM64=true|false
 #
-# Requires: Rust MSVC targets (incl. aarch64), Visual Studio ARM64 tools,
-#           .NET 8 SDK (sensor-bridge), Inno Setup 7 (or 6)
+# For each enabled arch, both packages are produced:
+#   segotep-be-aced-portable-{version}-{arch}.exe
+#   segotep-be-aced-setup-{version}-{arch}.exe   (Inno Setup)
+#
+# Requires: Rust MSVC toolchain, .NET 8 SDK (sensor-bridge), Inno Setup 7 (or 6)
+#           + Visual Studio ARM64 tools when BUILD_WINDOWS_ARM64=true
 # Usage: cargo release   (or: .\scripts\build-installer.ps1)
 
 $ErrorActionPreference = "Stop"
@@ -56,6 +58,70 @@ function Invoke-Native {
     }
 }
 
+function Get-EnvBool {
+    param(
+        [Parameter(Mandatory)] [hashtable] $Map,
+        [Parameter(Mandatory)] [string] $Key,
+        [bool] $Default = $false
+    )
+
+    if (-not $Map.ContainsKey($Key)) {
+        return $Default
+    }
+
+    $raw = [string]$Map[$Key]
+    $value = $raw.Trim().ToLowerInvariant()
+
+    if ($value -eq "true" -or $value -eq "1" -or $value -eq "yes" -or $value -eq "on") {
+        return $true
+    }
+    if ($value -eq "false" -or $value -eq "0" -or $value -eq "no" -or $value -eq "off") {
+        return $false
+    }
+
+    Write-Host "==> warning: invalid $Key='$raw' in .env (expected true/false); using $Default" -ForegroundColor Yellow
+    return $Default
+}
+
+function Read-DotEnv {
+    param(
+        [Parameter(Mandatory)] [string] $Path
+    )
+
+    $map = @{}
+    if (-not (Test-Path $Path)) {
+        return $map
+    }
+
+    foreach ($line in Get-Content $Path) {
+        $trimmed = $line.Trim()
+        if ($trimmed -eq "" -or $trimmed.StartsWith("#")) {
+            continue
+        }
+
+        $eq = $trimmed.IndexOf("=")
+        if ($eq -lt 1) {
+            continue
+        }
+
+        $key = $trimmed.Substring(0, $eq).Trim()
+        $value = $trimmed.Substring($eq + 1).Trim()
+
+        if (
+            ($value.StartsWith('"') -and $value.EndsWith('"')) -or
+            ($value.StartsWith("'") -and $value.EndsWith("'"))
+        ) {
+            if ($value.Length -ge 2) {
+                $value = $value.Substring(1, $value.Length - 2)
+            }
+        }
+
+        $map[$key] = $value
+    }
+
+    return $map
+}
+
 function Ensure-MsvcToolchain {
     # Avoid `$list -notmatch` — on arrays that filter returns non-matches and is often truthy.
     $list = (Invoke-Native rustup @("toolchain", "list")).Lines
@@ -68,8 +134,11 @@ function Ensure-MsvcToolchain {
         try {
             $r = Invoke-Native rustup @("toolchain", "install", $Toolchain)
         } finally {
-            if ($null -eq $prevAuto) { Remove-Item Env:RUSTUP_AUTO_SELF_UPDATE -ErrorAction SilentlyContinue }
-            else { $env:RUSTUP_AUTO_SELF_UPDATE = $prevAuto }
+            if ($null -eq $prevAuto) {
+                Remove-Item Env:RUSTUP_AUTO_SELF_UPDATE -ErrorAction SilentlyContinue
+            } else {
+                $env:RUSTUP_AUTO_SELF_UPDATE = $prevAuto
+            }
         }
         if ($r.ExitCode -ne 0) {
             $r.Lines | ForEach-Object { Write-Host $_ }
@@ -94,8 +163,11 @@ function Ensure-RustTarget([string]$Target) {
         try {
             $add = Invoke-Native rustup (@("target", "add", $Target) + $RustupTargetArgs)
         } finally {
-            if ($null -eq $prevAuto) { Remove-Item Env:RUSTUP_AUTO_SELF_UPDATE -ErrorAction SilentlyContinue }
-            else { $env:RUSTUP_AUTO_SELF_UPDATE = $prevAuto }
+            if ($null -eq $prevAuto) {
+                Remove-Item Env:RUSTUP_AUTO_SELF_UPDATE -ErrorAction SilentlyContinue
+            } else {
+                $env:RUSTUP_AUTO_SELF_UPDATE = $prevAuto
+            }
         }
         if ($add.ExitCode -ne 0) {
             $add.Lines | ForEach-Object { Write-Host $_ }
@@ -116,9 +188,10 @@ function Ensure-Arm64MsvcTools {
     if (-not $link) {
         $hasArm32 = Get-ChildItem $msvcRoot -Directory -ErrorAction SilentlyContinue |
             Where-Object { Test-Path (Join-Path $_.FullName "bin\Hostx64\arm\link.exe") }
-        $arm32Hint = if ($hasArm32) {
-            "`nNote: ARM (32-bit) tools are installed (Hostx64\\arm), but aarch64 needs ARM64 (Hostx64\\arm64)."
-        } else { "" }
+        $arm32Hint = ""
+        if ($hasArm32) {
+            $arm32Hint = "`nNote: ARM (32-bit) tools are installed (Hostx64\\arm), but aarch64 needs ARM64 (Hostx64\\arm64)."
+        }
 
         throw @"
 ARM64 MSVC tools missing (needed for aarch64-pc-windows-msvc).$arm32Hint
@@ -165,10 +238,28 @@ function Build-Installer([string]$Iscc, [string]$Version, [string]$Arch, [string
     Write-Host "==> setup: dist\$ExpectedName" -ForegroundColor Green
 }
 
+# --- .env build flags ---
+$envPath = Join-Path $Root ".env"
+$envMap = Read-DotEnv -Path $envPath
+$buildX64 = Get-EnvBool -Map $envMap -Key "BUILD_WINDOWS_X64" -Default $true
+$buildArm64 = Get-EnvBool -Map $envMap -Key "BUILD_WINDOWS_ARM64" -Default $false
+
+Write-Host "==> BUILD_WINDOWS_X64=$buildX64" -ForegroundColor Cyan
+Write-Host "==> BUILD_WINDOWS_ARM64=$buildArm64" -ForegroundColor Cyan
+
+if (-not $buildX64 -and -not $buildArm64) {
+    throw "Both BUILD_WINDOWS_X64 and BUILD_WINDOWS_ARM64 are false in .env. Enable at least one."
+}
+
 Ensure-MsvcToolchain
-Ensure-Arm64MsvcTools
-Ensure-RustTarget $Target64
-Ensure-RustTarget $TargetArm64
+
+if ($buildX64) {
+    Ensure-RustTarget $Target64
+}
+if ($buildArm64) {
+    Ensure-Arm64MsvcTools
+    Ensure-RustTarget $TargetArm64
+}
 
 $cargoToml = Get-Content (Join-Path $Root "Cargo.toml") -Raw
 if ($cargoToml -match '(?m)^version\s*=\s*"([^"]+)"') {
@@ -189,8 +280,13 @@ New-Item -ItemType Directory -Force -Path $dist | Out-Null
 Get-ChildItem $dist -Filter "BeAced-Setup-*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
 Get-ChildItem $dist -Filter "segotep-be-aced*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
 
-Build-Portable $Target64 $Portable64
-Build-Portable $TargetArm64 $PortableArm64
+# Build portable binaries for each enabled arch.
+if ($buildX64) {
+    Build-Portable $Target64 $Portable64
+}
+if ($buildArm64) {
+    Build-Portable $TargetArm64 $PortableArm64
+}
 
 $ico = Join-Path $Root "installer\app.ico"
 if (-not (Test-Path $ico)) {
@@ -205,11 +301,18 @@ Install from https://jrsoftware.org/isinfo.php then re-run this script.
 "@
 }
 
-Build-Installer $iscc $version "x64" $Setup64
-Build-Installer $iscc $version "arm64" $SetupArm64
+# Build installer packages for each enabled arch (from the matching portable exe).
+$built = @()
+if ($buildX64) {
+    Build-Installer $iscc $version "x64" $Setup64
+    $built += @($Setup64, $Portable64)
+}
+if ($buildArm64) {
+    Build-Installer $iscc $version "arm64" $SetupArm64
+    $built += @($SetupArm64, $PortableArm64)
+}
 
 Write-Host "==> release artifacts in dist\" -ForegroundColor Green
-Write-Host "    $Setup64"
-Write-Host "    $Portable64"
-Write-Host "    $SetupArm64"
-Write-Host "    $PortableArm64"
+foreach ($name in $built) {
+    Write-Host "    $name"
+}
