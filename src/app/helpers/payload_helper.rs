@@ -47,17 +47,3 @@ pub fn ensure_sidecars() -> anyhow::Result<()> {
     }
     Ok(())
 }
-
-/// Prefer `config.json` (or the given relative name) next to the exe.
-pub fn config_path_beside_exe(cli_path: &std::path::Path) -> PathBuf {
-    if cli_path.is_absolute() {
-        return cli_path.to_path_buf();
-    }
-    if let Ok(dir) = install_dir() {
-        let beside = dir.join(cli_path);
-        if beside.is_file() || !cli_path.exists() {
-            return beside;
-        }
-    }
-    cli_path.to_path_buf()
-}

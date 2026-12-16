@@ -1,9 +1,10 @@
-//! User data files living beside the exe (JSON).
+//! User JSON files in `%LOCALAPPDATA%\Segotep Be Aced`.
 //!
 //! Required on first run:
 //! - `config.json` — device / sensor / theme settings
 //!
-//! Also migrates legacy `be-aced.toml` and `theme.json` when present.
+//! Also migrates legacy `be-aced.toml` and `theme.json` when present
+//! (from this folder, or from the folder beside the exe).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -17,6 +18,9 @@ use crate::config::flash_profile::FlashProfile;
 use crate::config::sensor_mapping::SensorMapping;
 use crate::app::helpers::payload_helper;
 use crate::app::utils::ui::theme::AppTheme;
+
+pub const APP_DATA_FOLDER: &str = "Segotep Be Aced";
+const OLD_APP_DATA_FOLDER: &str = "segotep-be-aced";
 
 pub const CONFIG_FILE: &str = "config.json";
 pub const LEGACY_THEME_FILE: &str = "theme.json";
@@ -34,16 +38,23 @@ pub fn legacy_toml_path(dir: &Path) -> PathBuf {
     dir.join(LEGACY_TOML)
 }
 
-/// Resolve install dir (folder of this exe), falling back to cwd.
+/// `%LOCALAPPDATA%\Segotep Be Aced` (same folder as the background daemon pid).
 pub fn data_dir() -> PathBuf {
-    payload_helper::install_dir().unwrap_or_else(|_| PathBuf::from("."))
+    let base = if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+        PathBuf::from(local)
+    } else {
+        std::env::temp_dir()
+    };
+    base.join(APP_DATA_FOLDER)
 }
 
-/// Write missing `config.json` beside the exe and migrate legacy files once.
+/// Write missing `config.json` under LocalAppData and migrate legacy files once.
 pub fn ensure_user_data() -> Result<(PathBuf, AppConfig)> {
     let dir = data_dir();
     fs::create_dir_all(&dir).with_context(|| format!("create data dir {}", dir.display()))?;
 
+    copy_legacy_from_old_data_dir(&dir)?;
+    copy_legacy_from_install_dir(&dir)?;
     migrate_legacy_toml(&dir)?;
 
     let config_file = config_path(&dir);
@@ -61,6 +72,48 @@ pub fn ensure_user_data() -> Result<(PathBuf, AppConfig)> {
     }
 
     Ok((dir, config))
+}
+
+/// Copy JSON / legacy config from the previous `%LOCALAPPDATA%\segotep-be-aced` folder.
+fn copy_legacy_from_old_data_dir(dir: &Path) -> Result<()> {
+    let base = if let Some(parent) = dir.parent() {
+        parent
+    } else {
+        return Ok(());
+    };
+    let old = base.join(OLD_APP_DATA_FOLDER);
+    if old == dir {
+        return Ok(());
+    }
+    copy_missing_user_files(&old, dir)
+}
+
+/// Copy JSON / legacy config that older builds stored beside the exe.
+fn copy_legacy_from_install_dir(dir: &Path) -> Result<()> {
+    let install = if let Ok(path) = payload_helper::install_dir() {
+        path
+    } else {
+        return Ok(());
+    };
+    if install == dir {
+        return Ok(());
+    }
+
+    copy_missing_user_files(&install, dir)
+}
+
+fn copy_missing_user_files(from: &Path, to: &Path) -> Result<()> {
+    for name in [CONFIG_FILE, LEGACY_THEME_FILE, LEGACY_TOML] {
+        let src = from.join(name);
+        let dst = to.join(name);
+        if src.is_file() && !dst.is_file() {
+            fs::copy(&src, &dst).with_context(|| {
+                format!("copy {} -> {}", src.display(), dst.display())
+            })?;
+            tracing::info!(from = %src.display(), to = %dst.display(), "copied user file to LocalAppData");
+        }
+    }
+    Ok(())
 }
 
 fn migrate_legacy_toml(dir: &Path) -> Result<()> {

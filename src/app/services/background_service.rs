@@ -14,10 +14,7 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const DETACHED_PROCESS: u32 = 0x0000_0008;
 
 fn pid_path() -> PathBuf {
-    let base = std::env::var_os("LOCALAPPDATA")
-        .map(PathBuf::from)
-        .unwrap_or_else(std::env::temp_dir);
-    base.join("segotep-be-aced").join("daemon.pid")
+    crate::app::helpers::storage_helper::data_dir().join("daemon.pid")
 }
 
 pub fn stop() {

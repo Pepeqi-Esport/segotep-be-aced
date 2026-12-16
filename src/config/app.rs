@@ -1,4 +1,4 @@
-//! Device / sensor / UI settings persisted as `config.json` beside the exe.
+//! Device / sensor / UI settings persisted as `config.json` in `%LOCALAPPDATA%\Segotep Be Aced`.
 
 use anyhow::Result;
 use serde::{Deserialize, Serialize};

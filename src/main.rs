@@ -30,7 +30,7 @@ use crate::app::utils::app::constants::{LEGACY_PID, LEGACY_VID, SCREEN_PID, SCRE
     about = "Segotep BeAced digital display — official-like GUI (Rust) with optional CLI"
 )]
 struct Cli {
-    /// Path to config.json (defaults beside the exe)
+    /// Path to config.json (relative names go to %LOCALAPPDATA%\Segotep Be Aced)
     #[arg(long, global = true, default_value = "config.json")]
     config: PathBuf,
 
@@ -84,7 +84,7 @@ enum Commands {
         #[arg(long, value_enum, default_value = "screen")]
         mode: ModeArg,
     },
-    /// Write default config.json beside the exe if missing
+    /// Write default config.json in %LOCALAPPDATA%\Segotep Be Aced if missing
     InitConfig,
 }
 
@@ -167,12 +167,12 @@ fn main() -> Result<()> {
         tracing::warn!("sidecar extract failed: {err}");
     }
 
-    // Ensure config.json exists beside the exe (migrate legacy TOML / theme.json).
+    // Ensure config.json exists in %LOCALAPPDATA% (migrate legacy TOML / theme.json).
     let _ = crate::app::helpers::storage_helper::ensure_user_data()?;
     let config_path = if cli.config.is_absolute() {
         cli.config.clone()
     } else {
-        payload_helper::config_path_beside_exe(&cli.config)
+        crate::app::helpers::storage_helper::data_dir().join(&cli.config)
     };
 
     let official = if cli.official.exists() {

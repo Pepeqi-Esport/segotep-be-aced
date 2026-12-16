@@ -16,7 +16,7 @@ Rust reimplementation of Segotep **BeAced** digital-display control.
 - `daemon` — headless poll + HID push (`--once`, `--dry-run`, `--screen-off`, `--background`)
 - `screen on|off` — one-shot screen toggle report
 - `validate` — dump packets for USB capture comparison
-- `init-config` — write default `config.json` beside the exe if missing
+- `init-config` — write default `config.json` in `%LOCALAPPDATA%\Segotep Be Aced` if missing
 
 ## Protocol summary
 
@@ -81,7 +81,7 @@ cargo run --release -- gui
 # start hidden in tray (login autostart uses this)
 cargo run --release -- --tray
 
-# optional: ensure default config beside the exe
+# optional: ensure default config in %LOCALAPPDATA%\Segotep Be Aced
 cargo run --release -- init-config
 
 # CLI helpers
@@ -96,7 +96,7 @@ Close the official Segotep Digital app before using this tool so HID access is f
 
 ### Config
 
-Runtime file beside the exe (created on first run):
+Runtime file in `%LOCALAPPDATA%\Segotep Be Aced` (created on first run):
 
 | File                         | Purpose                                                                             |
 | ---------------------------- | ----------------------------------------------------------------------------------- |
@@ -129,7 +129,7 @@ RUST_LOG=debug cargo run --release -- daemon --once
 ├── installer/             # Inno Setup script (be-aced.iss)
 ├── scripts/               # build-installer.ps1
 ├── dist/                  # generated Setup.exe (gitignored)
-├── config.json            # runtime device/sensor/theme settings
+├── config.json            # optional repo sample; the app stores the real file in %LOCALAPPDATA%
 ├── be-aced.toml           # legacy config (auto-migrated)
 ├── build.rs               # embed icon, bridge payload, admin manifest
 ├── Cargo.toml
