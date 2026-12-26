@@ -38,53 +38,32 @@ impl AppTheme {
 #[derive(Debug, Clone, Copy)]
 pub struct Palette {
     pub bg: Color32,
-    pub card: Color32,
     pub text: Color32,
-    pub muted: Color32,
     pub accent: Color32,
     pub accent_soft: Color32,
     pub border: Color32,
-    pub ok: Color32,
-    pub warn: Color32,
-    pub ok_bg: Color32,
-    pub warn_bg: Color32,
-    pub toggle_off: Color32,
     pub dark: bool,
 }
 
 impl Palette {
     pub fn light() -> Self {
         Self {
-            bg: Color32::from_rgb(244, 244, 245),
-            card: Color32::WHITE,
-            text: Color32::from_rgb(24, 24, 27),
-            muted: Color32::from_rgb(113, 113, 122),
-            accent: Color32::from_rgb(225, 29, 72),
-            accent_soft: Color32::from_rgb(255, 228, 230),
-            border: Color32::from_rgb(228, 228, 231),
-            ok: Color32::from_rgb(22, 163, 74),
-            warn: Color32::from_rgb(202, 138, 4),
-            ok_bg: Color32::from_rgb(220, 252, 231),
-            warn_bg: Color32::from_rgb(254, 249, 195),
-            toggle_off: Color32::from_rgb(212, 212, 216),
+            bg: Color32::WHITE,
+            text: Color32::from_rgb(33, 37, 41),
+            accent: Color32::from_rgb(13, 110, 253),
+            accent_soft: Color32::from_rgb(207, 226, 255),
+            border: Color32::from_rgb(222, 226, 230),
             dark: false,
         }
     }
 
     pub fn dark() -> Self {
         Self {
-            bg: Color32::from_rgb(24, 24, 27),
-            card: Color32::from_rgb(39, 39, 42),
-            text: Color32::from_rgb(244, 244, 245),
-            muted: Color32::from_rgb(161, 161, 170),
-            accent: Color32::from_rgb(251, 113, 133),
-            accent_soft: Color32::from_rgb(76, 29, 40),
-            border: Color32::from_rgb(63, 63, 70),
-            ok: Color32::from_rgb(74, 222, 128),
-            warn: Color32::from_rgb(250, 204, 21),
-            ok_bg: Color32::from_rgb(20, 83, 45),
-            warn_bg: Color32::from_rgb(113, 63, 18),
-            toggle_off: Color32::from_rgb(82, 82, 91),
+            bg: Color32::from_rgb(33, 37, 41),
+            text: Color32::from_rgb(222, 226, 230),
+            accent: Color32::from_rgb(110, 168, 254),
+            accent_soft: Color32::from_rgb(49, 62, 85),
+            border: Color32::from_rgb(73, 80, 87),
             dark: true,
         }
     }
@@ -122,7 +101,9 @@ fn apply_palette(ctx: &egui::Context, palette: &Palette) {
     style.visuals.dark_mode = palette.dark;
     style.visuals.window_fill = palette.bg;
     style.visuals.panel_fill = palette.bg;
-    style.visuals.override_text_color = Some(palette.text);
+    // Let each component choose its own text color.
+    style.visuals.override_text_color = None;
+    style.visuals.widgets.noninteractive.fg_stroke.color = palette.text;
     style.visuals.widgets.inactive.corner_radius = CornerRadius::same(8);
     style.visuals.widgets.hovered.corner_radius = CornerRadius::same(8);
     style.visuals.widgets.active.corner_radius = CornerRadius::same(8);

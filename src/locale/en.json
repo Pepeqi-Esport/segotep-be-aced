@@ -6,7 +6,6 @@
   "settings": "Settings",
   "display_on": "Display on",
   "launch_on_startup": "Launch on startup",
-  "tray_hint": "Close keeps the display updating in the tray. Click the tray icon to open again.",
   "quit_completely": "Quit completely",
   "shutting_down": "Shutting down…",
   "stopping_sensors": "Stopping sensors and releasing drivers",

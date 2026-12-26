@@ -36,6 +36,7 @@
     │
     └── views/
         ├── components/             # Komponen UI reusable seperti button, input, dll. (+ mod)
+        ├── partials/               # Bagian tampilan halaman aplikasi (+ mod)
         ├── layouts/                # Layout aplikasi, layout utama wajib bernama main (+ mod)
         └── pages/                  # Halaman aplikasi dibungkus folder modul (akhiran _page, contoh: product/index_page + mod)
 ```

@@ -58,7 +58,6 @@ pub struct Texts {
 
     pub display_on: String,
     pub launch_on_startup: String,
-    pub tray_hint: String,
     pub quit_completely: String,
     pub shutting_down: String,
     pub stopping_sensors: String,

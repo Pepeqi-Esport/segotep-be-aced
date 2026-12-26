@@ -193,10 +193,6 @@ impl HomeState {
         self.language.t()
     }
 
-    pub fn palette(&self) -> Palette {
-        self.palette
-    }
-
     pub(crate) fn set_theme(&mut self, ctx: &egui::Context, theme: AppTheme) {
         self.theme = theme;
         self.cfg.theme = theme;

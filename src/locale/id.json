@@ -6,7 +6,6 @@
   "settings": "Pengaturan",
   "display_on": "Layar menyala",
   "launch_on_startup": "Jalankan saat startup",
-  "tray_hint": "Menutup jendela tetap memperbarui layar di tray. Klik ikon tray untuk membuka lagi.",
   "quit_completely": "Keluar sepenuhnya",
   "shutting_down": "Mematikan…",
   "stopping_sensors": "Menghentikan sensor dan melepaskan driver",

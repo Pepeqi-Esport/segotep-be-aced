@@ -45,11 +45,4 @@ impl Metric {
             Self::GpuPower => &t.gpu_power,
         }
     }
-
-    pub fn group(self) -> &'static str {
-        match self {
-            Self::CpuTemp | Self::CpuLoad | Self::CpuClock | Self::CpuPower => "CPU",
-            _ => "GPU",
-        }
-    }
 }

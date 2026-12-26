@@ -143,5 +143,5 @@ RUST_LOG=debug cargo run --release -- daemon --once
     │   └── utils/         # modular utils (app/constants, locale/i18n, ui/fonts+theme)
     ├── config/            # AppConfig, flash, sensors
     ├── locale/            # JSON translations (en.json, id.json)
-    └── views/             # egui pages / layouts / components
+    └── views/             # egui pages / layouts / partials / components
 ```

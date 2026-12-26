@@ -4,7 +4,7 @@ resolver = "2"
 
 [package]
 name = "segotep-be-aced"
-version = "1.4.0"
+version = "1.5.0"
 edition = "2024"
 
 [dependencies]
@@ -32,6 +32,8 @@ windows = { version = "0.62", features = [
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ] }
+chrono = "0.4"
+rfd = "0.15"
 
 [build-dependencies]
 ico = "0.6"
