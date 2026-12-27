@@ -1,3 +1,3 @@
 mod dropdown;
 
-pub use dropdown::{DropdownItem, dropdown_item, dropdown_style};
+pub use dropdown::{dropdown_item, dropdown_style, DropdownItem};

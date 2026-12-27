@@ -3,17 +3,16 @@ use eframe::egui::{self, RichText};
 
 pub fn card<R>(ui: &mut egui::Ui, title: &str, body: impl FnOnce(&mut egui::Ui) -> R) -> R {
     panel(ui)
-        .inner_margin(egui::Margin::same(24))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             if !title.is_empty() {
                 ui.label(
                     RichText::new(title)
-                        .size(18.0)
+                        .size(16.0)
                         .strong()
                         .color(colors(ui).text),
                 );
-                ui.add_space(12.0);
+                ui.add_space(8.0);
             }
             body(ui)
         })

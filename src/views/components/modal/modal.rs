@@ -33,20 +33,11 @@ pub fn modal<R>(
     if !*open {
         return None;
     }
-    let screen = ctx.content_rect();
-    let result = Modal::new(id, title)
-        .width(size.width())
-        .scroll(false)
-        .show(ctx, |ui| {
-            let result = egui::ScrollArea::vertical()
-                .id_salt((id, "modal_body"))
-                .max_height((screen.height() - 220.0).max(100.0))
-                .auto_shrink([false, true])
-                .show(ui, body)
-                .inner;
-            modal_footer(ui, footer);
-            result
-        });
+    let result = Modal::new(id, title).size(size).show(ctx, |ui| {
+        let result = body(ui);
+        modal_footer(ui, footer);
+        result
+    });
 
     if result.dismissed {
         *open = false;
@@ -68,7 +59,6 @@ pub struct Modal<'a> {
     dismiss_on_backdrop: bool,
     closable: bool,
     compact: bool,
-    scroll: bool,
 }
 
 impl<'a> Modal<'a> {
@@ -76,16 +66,15 @@ impl<'a> Modal<'a> {
         Self {
             id,
             title,
-            width: 500.0,
+            width: ModalSize::Medium.width(),
             dismiss_on_backdrop: true,
             closable: true,
             compact: false,
-            scroll: true,
         }
     }
 
-    pub fn width(mut self, width: f32) -> Self {
-        self.width = width;
+    pub fn size(mut self, size: ModalSize) -> Self {
+        self.width = size.width();
         self
     }
 
@@ -104,18 +93,12 @@ impl<'a> Modal<'a> {
         self
     }
 
-    pub fn scroll(mut self, scroll: bool) -> Self {
-        self.scroll = scroll;
-        self
-    }
-
     pub fn show<R>(
         self,
         ctx: &egui::Context,
         content: impl FnOnce(&mut egui::Ui) -> R,
     ) -> ModalResult<R> {
         let screen = ctx.content_rect();
-        let width = self.width.min((screen.width() - 64.0).max(100.0));
         let dark = ctx.global_style().visuals.dark_mode;
 
         let mut surface = Color32::WHITE;
@@ -129,6 +112,11 @@ impl<'a> Modal<'a> {
         if self.compact {
             margin = 14;
         }
+        // The standard width includes padding and borders, as in Bootstrap.
+        let frame_width = (margin as f32) * 2.0 + 2.0;
+        let outer_width = self.width.min((screen.width() - 32.0).max(100.0));
+        let width = (outer_width - frame_width).max(100.0);
+
         let frame = egui::Frame::NONE
             .fill(surface)
             .stroke(crate::views::components::common::stroke(border))
@@ -147,6 +135,8 @@ impl<'a> Modal<'a> {
             .backdrop_color(Color32::from_black_alpha(128))
             .show(ctx, |ui| {
                 ui.set_width(width);
+                // Allow the modal to grow with its content beyond the default area size.
+                ui.set_max_height((screen.height() - frame_width).max(100.0));
                 ui.horizontal(|ui| {
                     ui.label(
                         RichText::new(self.title)
@@ -174,16 +164,7 @@ impl<'a> Modal<'a> {
                     ui.add_space(8.0);
                 }
 
-                if self.scroll {
-                    egui::ScrollArea::vertical()
-                        .id_salt((self.id, "modal_content"))
-                        .max_height((screen.height() - 150.0).max(100.0))
-                        .auto_shrink([false, true])
-                        .show(ui, content)
-                        .inner
-                } else {
-                    content(ui)
-                }
+                content(ui)
             });
 
         let ctx = &response.response.ctx;

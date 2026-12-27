@@ -1,5 +1,5 @@
 use crate::views::components::button::close_button;
-use crate::views::components::common::{Variant, popup};
+use crate::views::components::common::{popup, Variant};
 use eframe::egui::{self, RichText};
 use std::time::{Duration, Instant};
 

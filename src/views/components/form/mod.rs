@@ -1,7 +1,7 @@
-pub mod choice;
+mod choice;
 mod extra;
 mod input;
-pub mod select;
+mod select;
 
 pub use choice::checkbox;
 pub use input::Input;

@@ -1,4 +1,4 @@
-use crate::views::components::common::{Variant, accent_text, colors, mix};
+use crate::views::components::common::{accent_text, colors, mix, Variant};
 use eframe::egui::{self, RichText};
 
 pub fn badge(ui: &mut egui::Ui, text: &str, variant: Variant) -> egui::Response {

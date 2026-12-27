@@ -1,4 +1,4 @@
-use crate::views::components::common::{Variant, colors};
+use crate::views::components::common::{colors, Variant};
 use eframe::egui::{self, RichText};
 
 pub fn spinner(ui: &mut egui::Ui, variant: Variant, size: f32) -> egui::Response {

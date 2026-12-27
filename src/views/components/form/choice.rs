@@ -1,4 +1,4 @@
-use crate::views::components::common::{Variant, colors, mix, stroke};
+use crate::views::components::common::{colors, mix, stroke, Variant};
 use eframe::egui::{self, Color32, Sense, Stroke};
 
 pub fn checkbox(ui: &mut egui::Ui, checked: &mut bool, label: &str) -> egui::Response {

@@ -1,4 +1,4 @@
-use crate::views::components::common::{Variant, accent_text, colors};
+use crate::views::components::common::{accent_text, colors, Variant};
 use eframe::egui::{self, RichText};
 
 /// Returns the index of the clicked breadcrumb. The last item is the current page.

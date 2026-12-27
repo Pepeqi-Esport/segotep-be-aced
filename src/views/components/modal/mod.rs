@@ -1,3 +1,3 @@
 mod modal;
 
-pub use modal::{Modal, ModalSize, modal, modal_actions, modal_footer};
+pub use modal::{modal, modal_actions, modal_footer, Modal, ModalSize};

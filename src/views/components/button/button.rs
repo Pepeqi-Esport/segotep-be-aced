@@ -1,4 +1,4 @@
-use crate::views::components::common::{Variant, accent_text, colors, mix, stroke};
+use crate::views::components::common::{accent_text, colors, mix, stroke, Variant};
 use eframe::egui::{self, Color32, RichText, Vec2};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -19,7 +19,6 @@ pub struct Button<'a> {
     full_width: bool,
     dropdown: bool,
     width: Option<f32>,
-    compact: Option<(f32, f32)>,
 }
 
 impl<'a> Button<'a> {
@@ -35,7 +34,6 @@ impl<'a> Button<'a> {
             full_width: false,
             dropdown: false,
             width: None,
-            compact: None,
         }
     }
 
@@ -79,18 +77,13 @@ impl<'a> Button<'a> {
         self
     }
 
-    pub fn compact(mut self, padding: f32, font_size: f32) -> Self {
-        self.compact = Some((padding, font_size));
-        self
-    }
-
     pub fn dropdown(mut self) -> Self {
         self.dropdown = true;
         self
     }
 
     pub fn show(self, ui: &mut egui::Ui) -> egui::Response {
-        let (height, mut padding, mut font_size) = match self.size {
+        let (height, mut padding, font_size) = match self.size {
             ButtonSize::Small => (30.0, 10.0, 13.0),
             ButtonSize::Medium => (36.0, 14.0, 14.0),
             ButtonSize::Large => (44.0, 20.0, 18.0),
@@ -99,10 +92,6 @@ impl<'a> Button<'a> {
             if width < 100.0 {
                 padding = 4.0;
             }
-        }
-        if let Some((compact_padding, compact_font_size)) = self.compact {
-            padding = compact_padding;
-            font_size = compact_font_size;
         }
         let c = colors(ui);
         let base = self.variant.color();

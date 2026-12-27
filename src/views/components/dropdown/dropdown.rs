@@ -1,5 +1,5 @@
 use crate::views::components::button::Button;
-use crate::views::components::common::{Variant, accent_text, colors, mix, popup};
+use crate::views::components::common::{accent_text, colors, mix, popup, Variant};
 use eframe::egui::{self, RichText};
 
 pub struct DropdownItem<'a> {

@@ -1,4 +1,4 @@
-use crate::views::components::common::{Variant, colors, mix, stroke};
+use crate::views::components::common::{colors, mix, stroke, Variant};
 use eframe::egui::{self, RichText};
 
 /// Simple table with equal-width columns. Returns the clicked row.

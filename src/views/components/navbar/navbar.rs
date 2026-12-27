@@ -1,6 +1,6 @@
 use crate::views::components::button::{Button, ButtonSize};
-use crate::views::components::common::{Variant, colors, set_state, state, stroke};
-use crate::views::components::tabs::{TabStyle, tabs};
+use crate::views::components::common::{colors, set_state, state, stroke, Variant};
+use crate::views::components::tabs::{tabs, TabStyle};
 use eframe::egui::{self, Color32, RichText};
 
 /// Navigation bar that collapses into a menu on narrow screens.

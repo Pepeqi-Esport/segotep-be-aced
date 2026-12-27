@@ -1,3 +1,3 @@
 mod tabs;
 
-pub use tabs::{TabStyle, compact_tabs, tabs};
+pub use tabs::{compact_tabs, tabs, TabStyle};
