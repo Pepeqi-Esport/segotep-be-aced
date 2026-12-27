@@ -46,7 +46,7 @@ pub fn metrics_min_width(ui: &egui::Ui, state: &HomeState) -> f32 {
         let label_width = text_width(ui, m.label(state.language));
         let value_width = text_width(ui, &value);
         // List padding, gap between label and value, and card padding.
-        let width = label_width + value_width + 32.0 + 8.0 + 2.0 + 50.0;
+        let width = label_width + value_width + 32.0 + 8.0 + 2.0 + 34.0;
         if width > minimum {
             minimum = width;
         }

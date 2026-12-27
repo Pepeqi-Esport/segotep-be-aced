@@ -61,28 +61,18 @@ pub fn settings_panel(ui: &mut egui::Ui, state: &mut HomeState) {
                 t.quit_completely.as_str()
             };
 
-            // Fit both buttons on one row, reducing padding and font size if needed.
+            // Use smaller buttons when the medium buttons do not fit on one row.
             let available = ui.available_width() - 8.0 - 4.0;
             let text_width = text_width(ui, update_label, 14.0) + text_width(ui, label, 14.0);
-            let mut font_size = 14.0;
-            let mut padding = 14.0;
+            let mut button_size = ButtonSize::Medium;
             if text_width + 56.0 > available {
-                font_size = 13.0;
-                padding = 10.0;
-                let small_text = text_width * 13.0 / 14.0;
-                if small_text + 40.0 > available {
-                    padding = 6.0;
-                    if small_text + 24.0 > available {
-                        font_size = (14.0 * (available - 24.0) / text_width).max(10.0);
-                    }
-                }
+                button_size = ButtonSize::Small;
             }
 
             if Button::new(update_label)
                 .variant(Variant::Primary)
                 .outline()
-                .size(ButtonSize::Medium)
-                .compact(padding, font_size)
+                .size(button_size)
                 .enabled(!state.update_busy)
                 .show(ui)
                 .clicked()
@@ -93,8 +83,7 @@ pub fn settings_panel(ui: &mut egui::Ui, state: &mut HomeState) {
             if Button::new(label)
                 .variant(Variant::Danger)
                 .outline()
-                .size(ButtonSize::Medium)
-                .compact(padding, font_size)
+                .size(button_size)
                 .enabled(!quitting)
                 .show(ui)
                 .clicked()
@@ -139,5 +128,5 @@ pub fn settings_buttons_width(ui: &egui::Ui, state: &HomeState) -> f32 {
         .max(text_width(ui, &t.shutting_down, 13.0));
 
     // Two buttons with padding, the gap between them, and the card padding.
-    update + quit + 40.0 + 8.0 + 4.0 + 50.0
+    update + quit + 40.0 + 8.0 + 4.0 + 34.0
 }

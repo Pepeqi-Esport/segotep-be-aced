@@ -6,7 +6,7 @@ use crate::app::utils::locale::i18n::Language;
 use crate::app::utils::ui::theme::AppTheme;
 use crate::views::components::badge::subtle_badge;
 use crate::views::components::common::{Variant, colors};
-use crate::views::components::form::select::select;
+use crate::views::components::form::select;
 
 pub fn app_header(ui: &mut egui::Ui, state: &mut HomeState, logo: &TextureHandle) {
     let c = colors(ui);
@@ -17,11 +17,8 @@ pub fn app_header(ui: &mut egui::Ui, state: &mut HomeState, logo: &TextureHandle
 
     ui.horizontal(|ui| {
         ui.add(
-            egui::Image::from_texture(egui::load::SizedTexture::new(
-                logo.id(),
-                Vec2::splat(48.0),
-            ))
-            .sense(Sense::hover()),
+            egui::Image::from_texture(egui::load::SizedTexture::new(logo.id(), Vec2::splat(48.0)))
+                .sense(Sense::hover()),
         );
         ui.add_space(4.0);
         ui.vertical(|ui| {
@@ -85,14 +82,10 @@ fn language_selector(ui: &mut egui::Ui, state: &mut HomeState) {
         options.push((lang, lang.label()));
     }
 
-    ui.allocate_ui_with_layout(
-        Vec2::new(112.0, 36.0),
-        Layout::top_down(Align::Min),
-        |ui| {
-            ui.set_width(112.0);
-            select(ui, "header_language", "", &mut selected, &options);
-        },
-    );
+    ui.allocate_ui_with_layout(Vec2::new(112.0, 36.0), Layout::top_down(Align::Min), |ui| {
+        ui.set_width(112.0);
+        select(ui, "header_language", "", &mut selected, &options);
+    });
     if selected != state.language {
         state.set_language(selected);
     }
@@ -105,14 +98,10 @@ fn theme_selector(ui: &mut egui::Ui, state: &mut HomeState) {
         options.push((theme, theme.label(state.language)));
     }
 
-    ui.allocate_ui_with_layout(
-        Vec2::new(104.0, 36.0),
-        Layout::top_down(Align::Min),
-        |ui| {
-            ui.set_width(104.0);
-            select(ui, "header_theme", "", &mut selected, &options);
-        },
-    );
+    ui.allocate_ui_with_layout(Vec2::new(104.0, 36.0), Layout::top_down(Align::Min), |ui| {
+        ui.set_width(104.0);
+        select(ui, "header_theme", "", &mut selected, &options);
+    });
     if selected != state.theme {
         state.set_theme(ui.ctx(), selected);
     }

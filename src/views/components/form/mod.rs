@@ -1,4 +1,4 @@
-mod choice;
+pub mod choice;
 mod extra;
 mod input;
 mod select;

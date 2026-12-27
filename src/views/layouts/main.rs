@@ -3,7 +3,7 @@ use eframe::egui::{self, Frame, Margin, RichText};
 use crate::app::states::home_state::HomeState;
 use crate::views::components::alert::alert;
 use crate::views::components::common::{Variant, colors};
-use crate::views::components::modal::Modal;
+use crate::views::components::modal::{Modal, ModalSize};
 use crate::views::components::spinner::spinner;
 use crate::views::partials::{
     header::app_header, metrics::metrics_panel, settings::settings_panel,
@@ -34,9 +34,11 @@ pub fn main_layout(ui: &mut egui::Ui, state: &mut HomeState) {
                     let gap = 20.0;
                     let total = ui.available_width() - gap;
                     let mut right_width = total * 0.5;
-                    let needed = crate::views::partials::settings::settings_buttons_width(ui, state);
+                    let needed =
+                        crate::views::partials::settings::settings_buttons_width(ui, state);
                     if needed > right_width {
-                        let metrics_min = crate::views::partials::metrics::metrics_min_width(ui, state);
+                        let metrics_min =
+                            crate::views::partials::metrics::metrics_min_width(ui, state);
                         let max_right = (total - metrics_min).max(total * 0.5);
                         right_width = needed.min(max_right);
                     }
@@ -97,10 +99,9 @@ pub fn main_layout(ui: &mut egui::Ui, state: &mut HomeState) {
     if state.quit_fully {
         let t = state.t();
         Modal::new("quit_modal", &t.shutting_down)
-            .width(300.0)
+            .size(ModalSize::Small)
             .closable(false)
             .dismiss_on_backdrop(false)
-            .scroll(false)
             .show(ui.ctx(), |ui| {
                 ui.vertical_centered(|ui| {
                     spinner(ui, Variant::Primary, 32.0);
