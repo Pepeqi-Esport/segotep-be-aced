@@ -65,7 +65,7 @@ fn embed_dotenv() {
         let value = value.trim().trim_matches('"').trim_matches('\'');
         if matches!(
             key,
-            "FIREBASE_PROJECT_ID" | "FIREBASE_APP_ID" | "FIREBASE_APP_KEY"
+            "FIREBASE_PROJECT_ID" | "FIREBASE_APP_ID" | "FIREBASE_APP_KEY" | "FIREBASE_REMOTE_KEY"
         ) {
             println!("cargo:rustc-env={key}={value}");
         }

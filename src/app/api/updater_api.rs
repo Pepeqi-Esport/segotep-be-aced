@@ -1,7 +1,9 @@
 //! Update metadata from Firebase Remote Config, plus release file downloads.
 //!
 //! Project settings come from `.env` (`FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID`,
-//! `FIREBASE_APP_KEY`), embedded at build time by `build.rs`.
+//! `FIREBASE_APP_KEY`, `FIREBASE_REMOTE_KEY`), embedded at build time by `build.rs`.
+//!
+//! `FIREBASE_REMOTE_KEY` names the parameter holding this app's release as a JSON object.
 
 use std::collections::HashMap;
 use std::fs::File;
@@ -11,15 +13,20 @@ use std::time::Duration;
 
 use serde::Deserialize;
 
-// Remote Config parameter names.
-const KEY_VERSION: &str = "version";
-const KEY_INSTALLER_X64: &str = "installer_x64_file_url";
-const KEY_PORTABLE_X64: &str = "portable_x64_file_url";
-
 #[derive(Deserialize)]
 struct RemoteConfigResponse {
+    /// Values are always strings, including parameters of type JSON.
     #[serde(default)]
     entries: HashMap<String, String>,
+}
+
+/// JSON stored in the `FIREBASE_REMOTE_KEY` parameter. The schema is shared with other apps,
+/// so fields for other platforms (arm64, Android, iOS) are ignored.
+#[derive(Deserialize)]
+struct ReleaseParameter {
+    version: Option<String>,
+    windows_x64_installer: Option<String>,
+    windows_x64_portable: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -69,21 +76,28 @@ fn fetch_remote_config() -> Result<String, String> {
         .map_err(|e| format!("update check failed: {e}"))
 }
 
-fn parse_release(body: &str) -> Result<AppReleaseData, String> {
+fn parse_release(body: &str, remote_key: &str) -> Result<AppReleaseData, String> {
     let response: RemoteConfigResponse =
         serde_json::from_str(body).map_err(|e| format!("invalid update response: {e}"))?;
-    let entry = |key: &str| response.entries.get(key).and_then(|v| nonempty(v));
+    let value = response
+        .entries
+        .get(remote_key)
+        .ok_or_else(|| format!("Remote Config parameter {remote_key} is not set"))?;
+    let release: ReleaseParameter = serde_json::from_str(value)
+        .map_err(|e| format!("Remote Config parameter {remote_key} is invalid: {e}"))?;
+    let field = |value: Option<String>| value.as_deref().and_then(nonempty);
 
     Ok(AppReleaseData {
-        version: entry(KEY_VERSION)
-            .ok_or_else(|| format!("Remote Config parameter {KEY_VERSION} is not set"))?,
-        installer_x64_file_url: entry(KEY_INSTALLER_X64),
-        portable_x64_file_url: entry(KEY_PORTABLE_X64),
+        version: field(release.version)
+            .ok_or_else(|| format!("Remote Config parameter {remote_key} has no version"))?,
+        installer_x64_file_url: field(release.windows_x64_installer),
+        portable_x64_file_url: field(release.windows_x64_portable),
     })
 }
 
 pub fn fetch_release_detail() -> Result<AppReleaseData, String> {
-    parse_release(&fetch_remote_config()?)
+    let remote_key = setting("FIREBASE_REMOTE_KEY", option_env!("FIREBASE_REMOTE_KEY"))?;
+    parse_release(&fetch_remote_config()?, &remote_key)
 }
 
 pub fn remote_file_available(url: &str) -> bool {
@@ -128,18 +142,29 @@ pub fn download_file(url: &str, dest: &Path) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    #[test]
-    fn parses_parameters() {
-        let body = r#"{
-            "entries": {
-                "version": " 1.6.0 ",
-                "installer_x64_file_url": "https://example.com/setup.exe",
-                "portable_x64_file_url": ""
-            },
+    const KEY: &str = "segotep_be_aced";
+
+    fn response(value: &str) -> String {
+        serde_json::json!({
+            "entries": { KEY: value, "other_app": "{\"version\":\"9.9.9\"}" },
             "state": "UPDATE"
-        }"#;
+        })
+        .to_string()
+    }
+
+    #[test]
+    fn parses_release_parameter() {
+        let body = response(
+            r#"{
+                "version": " 1.6.0 ",
+                "windows_x64_installer": "https://example.com/setup.exe",
+                "windows_x64_portable": "",
+                "windows_arm64_installer": "",
+                "android_apk": ""
+            }"#,
+        );
         assert_eq!(
-            parse_release(body),
+            parse_release(&body, KEY),
             Ok(AppReleaseData {
                 version: "1.6.0".into(),
                 installer_x64_file_url: Some("https://example.com/setup.exe".into()),
@@ -150,7 +175,14 @@ mod tests {
 
     #[test]
     fn missing_template_is_an_error() {
-        assert!(parse_release(r#"{"state": "NO_TEMPLATE"}"#).is_err());
+        assert!(parse_release(r#"{"state": "NO_TEMPLATE"}"#, KEY).is_err());
+    }
+
+    #[test]
+    fn invalid_parameter_is_an_error() {
+        assert!(parse_release(&response("1.6.0"), KEY).is_err());
+        assert!(parse_release(&response("{}"), KEY).is_err());
+        assert!(parse_release(&response(r#"{"version": "1.6.0"}"#), "missing_key").is_err());
     }
 
     #[test]

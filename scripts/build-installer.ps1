@@ -9,11 +9,9 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
 
-$Target64 = "x86_64-pc-windows-msvc"
 # Prefer the MSVC toolchain even if the default rustup toolchain is GNU.
 $Toolchain = "stable-x86_64-pc-windows-msvc"
 $CargoPlus = $null  # e.g. "+stable-x86_64-pc-windows-msvc"
-$RustupTargetArgs = @()
 
 function Find-ISCC {
     $candidates = @(
@@ -76,42 +74,16 @@ function Ensure-MsvcToolchain {
         }
     }
     $script:CargoPlus = "+$Toolchain"
-    $script:RustupTargetArgs = @("--toolchain", $Toolchain)
     Write-Host "==> using toolchain $Toolchain" -ForegroundColor Cyan
 }
 
-function Ensure-RustTarget([string]$Target) {
-    $r = Invoke-Native rustup (@("target", "list", "--installed") + $RustupTargetArgs)
-    if ($r.ExitCode -ne 0) {
-        $r.Lines | ForEach-Object { Write-Host $_ }
-        exit $r.ExitCode
-    }
-    if ($r.Lines -notcontains $Target) {
-        Write-Host "==> rustup target add $Target" -ForegroundColor Cyan
-        $prevAuto = $env:RUSTUP_AUTO_SELF_UPDATE
-        $env:RUSTUP_AUTO_SELF_UPDATE = "disable"
-        try {
-            $add = Invoke-Native rustup (@("target", "add", $Target) + $RustupTargetArgs)
-        } finally {
-            if ($null -eq $prevAuto) {
-                Remove-Item Env:RUSTUP_AUTO_SELF_UPDATE -ErrorAction SilentlyContinue
-            } else {
-                $env:RUSTUP_AUTO_SELF_UPDATE = $prevAuto
-            }
-        }
-        if ($add.ExitCode -ne 0) {
-            $add.Lines | ForEach-Object { Write-Host $_ }
-            exit $add.ExitCode
-        }
-    }
-}
-
-function Build-Portable([string]$Target, [string]$DestName) {
-    Write-Host "==> cargo $CargoPlus build --release --target $Target" -ForegroundColor Cyan
-    & cargo $CargoPlus build --release --target $Target
+function Build-Portable([string]$DestName) {
+    # No --target: the toolchain host is already x64 MSVC, so output stays in target\release.
+    Write-Host "==> cargo $CargoPlus build --release" -ForegroundColor Cyan
+    & cargo $CargoPlus build --release
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-    $src = Join-Path $Root "target\$Target\release\segotep-be-aced.exe"
+    $src = Join-Path $Root "target\release\segotep-be-aced.exe"
     if (-not (Test-Path $src)) {
         throw "Release binary missing: $src"
     }
@@ -134,7 +106,6 @@ function Build-Installer([string]$Iscc, [string]$Version, [string]$ExpectedName)
 }
 
 Ensure-MsvcToolchain
-Ensure-RustTarget $Target64
 
 $cargoToml = Get-Content (Join-Path $Root "Cargo.toml") -Raw
 if ($cargoToml -match '(?m)^version\s*=\s*"([^"]+)"') {
@@ -153,7 +124,7 @@ New-Item -ItemType Directory -Force -Path $dist | Out-Null
 Get-ChildItem $dist -Filter "BeAced-Setup-*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
 Get-ChildItem $dist -Filter "segotep-be-aced*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force
 
-Build-Portable $Target64 $Portable64
+Build-Portable $Portable64
 
 $ico = Join-Path $Root "installer\app.ico"
 if (-not (Test-Path $ico)) {

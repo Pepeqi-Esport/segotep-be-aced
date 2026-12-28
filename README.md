@@ -64,15 +64,19 @@ The setup installer copies the release exe (sensor-bridge is still embedded and 
 
 ### Update check (Firebase Remote Config)
 
-`build.rs` embeds `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` and `FIREBASE_APP_KEY` from `.env` into the exe. The app then reads these Remote Config parameters (type String):
+`build.rs` embeds `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID`, `FIREBASE_APP_KEY` and `FIREBASE_REMOTE_KEY` from `.env` into the exe. The app then reads the Remote Config parameter named by `FIREBASE_REMOTE_KEY` (`segotep_be_aced`, type JSON):
 
-| Parameter                | Example                                            |
-| ------------------------ | -------------------------------------------------- |
-| `version`                | `1.6.0`                                            |
-| `installer_x64_file_url` | `https://…/segotep-be-aced-setup-1.6.0-x64.exe`    |
-| `portable_x64_file_url`  | `https://…/segotep-be-aced-portable-1.6.0-x64.exe` |
+```json
+{
+  "version": "1.6.0",
+  "windows_x64_installer": "https://…/segotep-be-aced-setup-1.6.0-x64.exe",
+  "windows_x64_portable": "https://…/segotep-be-aced-portable-1.6.0-x64.exe"
+}
+```
 
-To release: upload both files first, then update the parameters and choose **Publish changes** in the Firebase console.
+Other fields (`windows_arm64_*`, `android_apk`, `ios_ipa`) are ignored. `version` must match the version inside the uploaded files, otherwise the app keeps offering the same update.
+
+To release: upload both files first, then update the parameter and choose **Publish changes** in the Firebase console.
 
 ## Usage
 

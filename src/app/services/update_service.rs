@@ -40,19 +40,17 @@ pub fn check_for_update() -> Result<UpdateCheckResult, String> {
         });
     }
 
-    if let Some((url, kind)) = pick_download(&data) {
-        if updater_api::remote_file_available(&url) {
-            return Ok(UpdateCheckResult::Available(UpdateInfo {
-                version: remote.to_string(),
-                download_url: url,
-                kind,
-            }));
-        }
+    let (url, kind) = pick_download(&data)
+        .ok_or_else(|| format!("version {remote} has no download for this install type"))?;
+    if !updater_api::remote_file_available(&url) {
+        return Err(format!("the download for version {remote} is not reachable"));
     }
 
-    Ok(UpdateCheckResult::UpToDate {
-        current: current.to_string(),
-    })
+    Ok(UpdateCheckResult::Available(UpdateInfo {
+        version: remote.to_string(),
+        download_url: url,
+        kind,
+    }))
 }
 
 fn pick_download(data: &AppReleaseData) -> Option<(String, UpdateKind)> {

@@ -3,4 +3,4 @@
 # (shell aliases with "!" are not supported by current Cargo — use xtask)
 
 [alias]
-release = "run -p xtask --"
+release = "run --release -p xtask --"
