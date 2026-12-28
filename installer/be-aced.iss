@@ -1,42 +1,26 @@
 ; Segotep BeAced Windows installer (Inno Setup 7; also works with 6)
 ; Build: cargo release   (or .\scripts\build-installer.ps1)
-; Compile with /DMyArch=x64 or /DMyArch=arm64.
-; Expects portable binaries:
+; Expects the portable binary:
 ;   dist\segotep-be-aced-portable-{version}-x64.exe
-;   dist\segotep-be-aced-portable-{version}-arm64.exe
 ; Installed process name stays segotep-be-aced.exe (shortcuts / taskkill / autostart).
 
 #define MyAppName "Segotep BeAced"
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
 #endif
-#ifndef MyArch
-  #define MyArch "x64"
-#endif
 #define MyAppPublisher "Segotep BeAced (community)"
 #define MyAppExeName "segotep-be-aced.exe"
-#define MyPortableName "segotep-be-aced-portable-" + MyAppVersion + "-" + MyArch + ".exe"
-#define MySetupName "segotep-be-aced-setup-" + MyAppVersion + "-" + MyArch
-#if MyArch == "arm64"
-  #define MyArchLabel "ARM64"
-#else
-  #define MyArchLabel "x64"
-#endif
+#define MyPortableName "segotep-be-aced-portable-" + MyAppVersion + "-x64.exe"
+#define MySetupName "segotep-be-aced-setup-" + MyAppVersion + "-x64"
 
 [Setup]
-#if MyArch == "arm64"
-AppId={{B9E4D3F2-8C5E-4F0B-0D2A-3E7F9C1B6A58}
-ArchitecturesAllowed=arm64
-ArchitecturesInstallIn64BitMode=arm64
-#else
 AppId={{A8F3C2E1-7B4D-4E9A-9C1F-2D6E8B0A5F47}
-; Prefer native ARM64 installer on Arm PCs (x64compatible would also match Win11 ARM).
+; x64 PCs only (x64compatible alone would also match Win11 ARM).
 ArchitecturesAllowed=x64compatible and not arm64
 ArchitecturesInstallIn64BitMode=x64compatible
-#endif
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-AppVerName={#MyAppName} {#MyAppVersion} ({#MyArchLabel})
+AppVerName={#MyAppName} {#MyAppVersion} (x64)
 AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
@@ -63,7 +47,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-; One arch per installer; install as segotep-be-aced.exe.
+; Install as segotep-be-aced.exe.
 Source: "..\dist\{#MyPortableName}"; DestDir: "{app}"; DestName: "{#MyAppExeName}"; Flags: ignoreversion
 
 [Icons]

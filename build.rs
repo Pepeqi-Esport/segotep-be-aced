@@ -63,7 +63,10 @@ fn embed_dotenv() {
         };
         let key = key.trim();
         let value = value.trim().trim_matches('"').trim_matches('\'');
-        if matches!(key, "API_UPDATE_URL" | "API_UPDATE_CODE") {
+        if matches!(
+            key,
+            "FIREBASE_PROJECT_ID" | "FIREBASE_APP_ID" | "FIREBASE_APP_KEY"
+        ) {
             println!("cargo:rustc-env={key}={value}");
         }
     }

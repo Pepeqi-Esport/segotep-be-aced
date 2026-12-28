@@ -1,9 +1,5 @@
-//! `cargo release` → Windows installer + portable builds from `.env` flags.
+//! `cargo release` → Windows x64 installer + portable builds.
 //! Invokes `scripts/build-installer.ps1` from the repo root.
-//!
-//! Controlled by:
-//!   BUILD_WINDOWS_X64=true|false
-//!   BUILD_WINDOWS_ARM64=true|false
 
 use std::path::PathBuf;
 use std::process::{Command, ExitCode};

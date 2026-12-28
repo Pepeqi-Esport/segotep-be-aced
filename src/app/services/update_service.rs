@@ -56,42 +56,12 @@ pub fn check_for_update() -> Result<UpdateCheckResult, String> {
 }
 
 fn pick_download(data: &AppReleaseData) -> Option<(String, UpdateKind)> {
-    let (portable, installer) = match current_arch() {
-        Arch::X64 => (
-            nonempty_url(data.windows_x64_portable_file_url.as_deref()),
-            nonempty_url(data.windows_x64_installer_file_url.as_deref()),
-        ),
-        Arch::Arm64 => (
-            nonempty_url(data.windows_arm64_portable_file_url.as_deref()),
-            nonempty_url(data.windows_arm64_installer_file_url.as_deref()),
-        ),
-    };
-
     if is_setup_install() {
-        installer.map(|url| (url, UpdateKind::Installer))
+        let url = data.installer_x64_file_url.clone()?;
+        Some((url, UpdateKind::Installer))
     } else {
-        portable.map(|url| (url, UpdateKind::Portable))
-    }
-}
-
-fn nonempty_url(value: Option<&str>) -> Option<String> {
-    value
-        .map(str::trim)
-        .filter(|v| !v.is_empty())
-        .map(ToOwned::to_owned)
-}
-
-#[derive(Clone, Copy)]
-enum Arch {
-    X64,
-    Arm64,
-}
-
-fn current_arch() -> Arch {
-    if cfg!(target_arch = "aarch64") {
-        Arch::Arm64
-    } else {
-        Arch::X64
+        let url = data.portable_x64_file_url.clone()?;
+        Some((url, UpdateKind::Portable))
     }
 }
 
@@ -121,13 +91,9 @@ fn is_newer(remote: &str, current: &str) -> bool {
 /// On success, the UI should quit so files can be replaced.
 pub fn apply_update(info: &UpdateInfo) -> Result<(), String> {
     let temp_dir = update_temp_dir()?;
-    let arch = match current_arch() {
-        Arch::X64 => "x64",
-        Arch::Arm64 => "arm64",
-    };
     let file_name = match info.kind {
-        UpdateKind::Portable => format!("segotep-be-aced-portable-{}-{}.exe", info.version, arch),
-        UpdateKind::Installer => format!("segotep-be-aced-setup-{}-{}.exe", info.version, arch),
+        UpdateKind::Portable => format!("segotep-be-aced-portable-{}-x64.exe", info.version),
+        UpdateKind::Installer => format!("segotep-be-aced-setup-{}-x64.exe", info.version),
     };
     let download_path = temp_dir.join(file_name);
     updater_api::download_file(&info.download_url, &download_path)?;

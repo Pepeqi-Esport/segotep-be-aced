@@ -47,21 +47,13 @@ Approve the UAC prompt (Administrator) — required for CPU temperature/power an
 
 ### Windows release (installer + portable)
 
-Builds are controlled by `.env`:
+Both x64 packages are written under `dist\`:
 
-```env
-BUILD_WINDOWS_X64=true
-BUILD_WINDOWS_ARM64=false
-```
-
-For each enabled arch, both packages are written under `dist\`:
-
-- `segotep-be-aced-setup-{version}-x64.exe` / `-arm64.exe`
-- `segotep-be-aced-portable-{version}-x64.exe` / `-arm64.exe`
+- `segotep-be-aced-setup-{version}-x64.exe`
+- `segotep-be-aced-portable-{version}-x64.exe`
 
 1. Install [Inno Setup 7](https://jrsoftware.org/isinfo.php)
-2. If `BUILD_WINDOWS_ARM64=true`, also install Visual Studio ARM64 MSVC tools
-3. From the repo root:
+2. From the repo root:
 
 ```powershell
 cargo release
@@ -69,6 +61,18 @@ cargo release
 ```
 
 The setup installer copies the release exe (sensor-bridge is still embedded and extracted on first run), creates Start Menu shortcuts, optional desktop icon, and uninstall support.
+
+### Update check (Firebase Remote Config)
+
+`build.rs` embeds `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` and `FIREBASE_APP_KEY` from `.env` into the exe. The app then reads these Remote Config parameters (type String):
+
+| Parameter                | Example                                            |
+| ------------------------ | -------------------------------------------------- |
+| `version`                | `1.6.0`                                            |
+| `installer_x64_file_url` | `https://…/segotep-be-aced-setup-1.6.0-x64.exe`    |
+| `portable_x64_file_url`  | `https://…/segotep-be-aced-portable-1.6.0-x64.exe` |
+
+To release: upload both files first, then update the parameters and choose **Publish changes** in the Firebase console.
 
 ## Usage
 
@@ -136,7 +140,7 @@ RUST_LOG=debug cargo run --release -- daemon --once
 └── src/
     ├── main.rs            # CLI + entry
     ├── app/
-    │   ├── api/           # external updater HTTP client
+    │   ├── api/           # Firebase Remote Config update client
     │   ├── helpers/       # admin, tray, autostart, logo, payload, storage
     │   ├── services/      # HID, protocol, sensors, daemon, background, update
     │   ├── states/        # desktop state (HomeState, Metric)
